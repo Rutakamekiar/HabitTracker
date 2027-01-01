@@ -14,12 +14,14 @@ public class CancelCommand: ICommand
     private readonly ITelegramBotClient _telegramBotClient;
     private readonly IRecordService _recordService;
     private readonly IStringLocalizer<Messages> _localizer;
+    private readonly PinnedStatistics _pinnedStatistics;
 
-    public CancelCommand(HabitTrackerTelegramClientWrapper wrapper, IRecordService recordService, IStringLocalizer<Messages> localizer)
+    public CancelCommand(HabitTrackerTelegramClientWrapper wrapper, IRecordService recordService, IStringLocalizer<Messages> localizer, PinnedStatistics pinnedStatistics)
     {
         _telegramBotClient = wrapper.TelegramBotClient;
         _recordService = recordService;
         _localizer = localizer;
+        _pinnedStatistics = pinnedStatistics;
     }
 
     public bool MatchesCommand(string message)
@@ -59,31 +61,13 @@ public class CancelCommand: ICommand
             replyToMessageId: message.Id);
         try
         {
-            var results = await _recordService.GetStatisticsByChatIdAsync(message.Chat!.Id.ToString());
-            await UpdatePinnedStatistics(results, message);
+            await _pinnedStatistics.UpdateAsync(message.Chat!.Id);
         }
         catch (Exception)
         {
             await _telegramBotClient.SendTextMessageAsync(chatId: message.Chat!.Id,
                 text: _localizer["CantUpdateStatistic"],
                 replyToMessageId: message.Id);
-        }
-    }
-    
-    private async Task UpdatePinnedStatistics(IEnumerable<StatisticResult> statisticResults, HookMessage message)
-    {
-        var messages = statisticResults.GroupBy(x => x.CategoryIcon)
-            .Select(category => category.OrderByDescending(x => x.Count).ToArray())
-            .Select(orderedCategory => $"""
-                                        {orderedCategory.First().CategoryIcon}
-                                        {string.Join('\n', orderedCategory.Select(x => $"{x.Username}: {x.Count}"))}
-                                        """)
-            .ToList();
-
-        if (messages.Any())
-        {
-            var messageText = string.Join("\n\n", messages);
-            await _telegramBotClient.ForceUpdatePinnedMessage(message.Chat!.Id, messageText);
         }
     }
 }

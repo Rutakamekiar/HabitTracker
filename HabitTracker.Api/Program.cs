@@ -31,6 +31,9 @@ builder.Services
     .AddScoped<ICommand, RulesCommand>()
     .AddScoped<ICommand, CancelCommand>()
     .AddScoped<ICommand, AddCategoryCommand>()
+    .AddScoped<PinnedStatistics>()
+    .AddScoped<CancelButton>()
+    .AddSingleton(TimeProvider.System)
     .AddScoped<CommandProcessor>();
 
 builder.Services.AddHostedService<CommandMenuRegistrar>();

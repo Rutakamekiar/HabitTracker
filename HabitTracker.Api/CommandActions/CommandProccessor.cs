@@ -36,7 +36,15 @@ public class CommandProcessor
         {
             if (text == Commands.Redo)
             {
-                message = message.ReplyToMessage!;
+                if (message.ReplyToMessage == null)
+                {
+                    await _telegramBotClient.SendTextMessageAsync(chatId: message.Chat!.Id,
+                        text: _localizer["RedoReplyMissing"],
+                        replyToMessageId: message.Id);
+                    return;
+                }
+
+                message = message.ReplyToMessage;
                 var record = await _recordService.GetByMessageIdAsync(message.Chat!.Id.ToString(), message.Id);
                 if (record != null)
                 {
