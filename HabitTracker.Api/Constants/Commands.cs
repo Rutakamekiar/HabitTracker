@@ -10,4 +10,6 @@ public static class Commands
     public const string Redo = "/redo";
     public const string AddCategory = "/add_category";
     public const string DeleteCategory = "/delete_category";
+    public const string Stats = "/stats";
+    public const string Top = "/top";
 }

@@ -36,6 +36,8 @@ public class CommandMenuRegistrar : BackgroundService
                 CreateCommand(Commands.Start, "StartDescription"),
                 CreateCommand(Commands.Help, "HelpDescription"),
                 CreateCommand(Commands.Rules, "RulesDescription"),
+                CreateCommand(Commands.Stats, "StatsDescription"),
+                CreateCommand(Commands.Top, "TopDescription"),
                 CreateCommand(Commands.AddCategory, "AddCategoryDescription"),
                 CreateCommand(Commands.DeleteCategory, "DeleteCategoryDescription"),
                 CreateCommand(Commands.Cancel, "CancelDescription"),

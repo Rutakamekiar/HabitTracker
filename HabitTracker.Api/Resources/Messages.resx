@@ -50,6 +50,8 @@ For two minutes the bot's reply has the buttons -1, +1 and +5. They change the c
 {0} - show the category buttons
 {1} - show this help
 {2} - show the rules
+{8} - show your counts this month; {8} 2026 - in that year. As a reply to a message, show its author's counts
+{9} - show everyone's counts this month; {9} 2026 - in that year
 {3} 🍺 - add a category with this emoji
 {7} 🍺 - delete a category that you added. Its records are kept
 {4} - cancel a record. Send it only as a reply to your emoji message
@@ -128,5 +130,14 @@ For two minutes the bot's reply has the buttons -1, +1 and +5. They change the c
     </data>
     <data name="CategoryWasRestored" xml:space="preserve">
         <value>Category '{0}' is back with its records</value>
+    </data>
+    <data name="StatsDescription" xml:space="preserve">
+        <value>Your counts this month, or in a year: /stats 2026</value>
+    </data>
+    <data name="TopDescription" xml:space="preserve">
+        <value>Everyone's counts this month, or in a year: /top 2026</value>
+    </data>
+    <data name="StatisticsYearInvalid" xml:space="preserve">
+        <value>Send a year after the command, for example {0} 2026, or only {0} for this month</value>
     </data>
 </root>
