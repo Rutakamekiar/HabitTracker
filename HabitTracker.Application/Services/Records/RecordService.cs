@@ -1,4 +1,5 @@
-﻿using HabitTracker.Domain.Models;
+﻿using HabitTracker.Domain;
+using HabitTracker.Domain.Models;
 using HabitTracker.Infrastructure.Entities;
 using HabitTracker.Infrastructure.UnitOfWork;
 using Microsoft.EntityFrameworkCore;
@@ -75,17 +76,10 @@ public class RecordService : IRecordService
         await _unitOfWork.CompleteAsync();
     }
 
-    public async Task<List<StatisticResult>> GetStatisticsByChatIdAsync(string chatId)
+    public async Task<List<StatisticResult>> GetStatisticsByChatIdAsync(string chatId, int year)
     {
-        var kyivTz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Kyiv");
-        var kyivNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, kyivTz);
-        var year = kyivNow.Year;
-
-        var kyivStart = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Unspecified);
-        var kyivNext = new DateTime(year + 1, 1, 1, 0, 0, 0, DateTimeKind.Unspecified);
-
-        var startUtc = TimeZoneInfo.ConvertTimeToUtc(kyivStart, kyivTz);
-        var nextUtc = TimeZoneInfo.ConvertTimeToUtc(kyivNext, kyivTz);
+        var startUtc = KyivTime.GetYearStartUtc(year);
+        var nextUtc = KyivTime.GetYearStartUtc(year + 1);
         
         var records = await _unitOfWork.Records.GetAsync(x => 
             x.ChatId == chatId 

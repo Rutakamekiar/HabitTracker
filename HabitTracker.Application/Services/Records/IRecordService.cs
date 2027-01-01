@@ -5,7 +5,8 @@ namespace HabitTracker.Application.Services.Records;
 public interface IRecordService
 {
     Task CreateAsync(Category category, TelegramUser user, HookMessage message, int count);
-    Task<List<StatisticResult>> GetStatisticsByChatIdAsync(string chatId);
+    /// <summary>Counts the records of one calendar year, Kyiv time.</summary>
+    Task<List<StatisticResult>> GetStatisticsByChatIdAsync(string chatId, int year);
     Task<IEnumerable<Record>> GetHistory(string chatId,
         DateTime? startDate,
         DateTime? endDate,

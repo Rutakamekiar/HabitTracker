@@ -16,8 +16,8 @@ send `/start` for the chat to get the new keyboard. Commands are in Telegram's `
    without clicks. The emoji message stays, so `/redo` can count it again.
 3. The bot edits its leaderboard message. If that message was deleted, the bot sends and pins a new one; after a
    temporary error it waits for the next update. If someone unpins the leaderboard, pin it again by hand or
-   delete it. The leaderboard shows
-   the count per user in each category for the current calendar year, Kyiv time.
+   delete it. The leaderboard shows the count per user in each category for one calendar year, Kyiv time. The first
+   update of a new year sends and pins a new message; the old one keeps its last counts and stays pinned.
 
 Any other text is ignored, although its author is still saved as a user.
 
@@ -71,7 +71,7 @@ If the webhook was registered with `allowed_updates` that leave it out, `Webhook
   `IsDeleted` instead.
 - `Records`: one count, linked to a user and a category; `⚽ 5` is five records with the same `MessageId`.
   `MessageId` is used to find duplicates and to change the count. `CategoryIcon` is obsolete; use the linked category.
-- `LeaderboardMessages`: the id of each chat's leaderboard message.
+- `LeaderboardMessages`: the id of each chat's current leaderboard message and the year it shows.
 - `TelegramUsers`: id and username (the id is used when there is no username).
 
 ### HTTP endpoints
