@@ -1,4 +1,5 @@
 ﻿using HabitTracker.Infrastructure.Repositories.Categories;
+using HabitTracker.Infrastructure.Repositories.LeaderboardMessages;
 using HabitTracker.Infrastructure.Repositories.Records;
 using HabitTracker.Infrastructure.Repositories.TelegramUsers;
 
@@ -11,6 +12,7 @@ public class UnitOfWork : IUnitOfWork
     private IRecordRepository? _records;
     private ITelegramUserRepository? _telegramUsers;
     private ICategoryRepository? _categoryRepository;
+    private ILeaderboardMessageRepository? _leaderboardMessages;
 
     public UnitOfWork(ApplicationDbContext context)
     {
@@ -40,6 +42,14 @@ public class UnitOfWork : IUnitOfWork
         get
         {
             return _categoryRepository ??= new CategoryRepository(Context);
+        }
+    }
+
+    public ILeaderboardMessageRepository LeaderboardMessages
+    {
+        get
+        {
+            return _leaderboardMessages ??= new LeaderboardMessageRepository(Context);
         }
     }
 

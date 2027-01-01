@@ -46,6 +46,19 @@ namespace HabitTracker.Infrastructure.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("HabitTracker.Infrastructure.Entities.LeaderboardMessageEntity", b =>
+                {
+                    b.Property<string>("ChatId")
+                        .HasColumnType("text");
+
+                    b.Property<int>("MessageId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ChatId");
+
+                    b.ToTable("LeaderboardMessages");
+                });
+
             modelBuilder.Entity("HabitTracker.Infrastructure.Entities.RecordEntity", b =>
                 {
                     b.Property<string>("Id")

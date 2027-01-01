@@ -14,7 +14,9 @@ send `/start` for the chat to get the new keyboard. Commands are in Telegram's `
 2. The bot saves the records and replies "Зараховано!" with the buttons `-1`, `+1` and `+5`. The author can
    change the count with them; at zero the records are deleted. The buttons disappear after two minutes
    without clicks. The emoji message stays, so `/redo` can count it again.
-3. The bot edits the pinned message, or sends and pins a new one if it can't. The leaderboard shows
+3. The bot edits its leaderboard message. If that message was deleted, the bot sends and pins a new one; after a
+   temporary error it waits for the next update. If someone unpins the leaderboard, pin it again by hand or
+   delete it. The leaderboard shows
    the count per user in each category for the current calendar year, Kyiv time.
 
 Any other text is ignored, although its author is still saved as a user.
@@ -69,6 +71,7 @@ If the webhook was registered with `allowed_updates` that leave it out, `Webhook
   `IsDeleted` instead.
 - `Records`: one count, linked to a user and a category; `⚽ 5` is five records with the same `MessageId`.
   `MessageId` is used to find duplicates and to change the count. `CategoryIcon` is obsolete; use the linked category.
+- `LeaderboardMessages`: the id of each chat's leaderboard message.
 - `TelegramUsers`: id and username (the id is used when there is no username).
 
 ### HTTP endpoints

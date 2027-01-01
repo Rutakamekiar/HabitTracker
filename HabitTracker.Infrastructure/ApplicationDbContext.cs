@@ -14,4 +14,6 @@ public class ApplicationDbContext : DbContext
     public DbSet<TelegramUserEntity> TelegramUsers { get; set; }
     
     public DbSet<CategoryEntity> Categories { get; set; }
+
+    public DbSet<LeaderboardMessageEntity> LeaderboardMessages { get; set; }
 }
