@@ -11,3 +11,4 @@
   Ukrainian texts is intentional.
 - Compare emojis only after `HookMessage.GetText()` normalization; stored category icons are normalized too.
 - Update `README.md` when commands, endpoints, settings or the data model change.
+- Never push directly to `main`. Work on a branch, push the branch, and merge it through a pull request.
