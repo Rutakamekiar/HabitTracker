@@ -12,6 +12,10 @@ namespace HabitTracker.Api.Controllers;
 public class BotController : ControllerBase
 {
     public const string ChatId = "-686408418";
+    private const string TestChatId = "-1002023415544";
+
+    // Telegram rejects longer messages
+    private const int MaxMessageLength = 4096;
 
     private readonly MessageQueue _messageQueue;
     private readonly CountButtons _countButtons;
@@ -65,7 +69,22 @@ public class BotController : ControllerBase
         return Ok();
     }
 
-    
+    /// <summary>Sends the request body as it is. Unlike the GET version, it has room for a long text with line breaks.</summary>
+    /// <param name="message">The text to send.</param>
+    /// <param name="test">Sends to the test chat instead of the main one.</param>
+    [HttpPost("SendMessage")]
+    [Consumes("text/plain")]
+    public async Task<IActionResult> SendMessage([FromBody] string message, [FromQuery] bool test = false)
+    {
+        if (string.IsNullOrWhiteSpace(message) || message.Length > MaxMessageLength)
+        {
+            return BadRequest($"The message must have 1 to {MaxMessageLength} characters, but it has {message.Length}.");
+        }
+
+        await _telegramBotClient.SendTextMessageAsync(test ? TestChatId : ChatId, text: message);
+        return Ok();
+    }
+
     [HttpGet]
     [HttpHead]
     public IActionResult Get()

@@ -3,6 +3,7 @@ using HabitTracker.Api.Background;
 using HabitTracker.Api.CommandActions;
 using HabitTracker.Api.Constants;
 using HabitTracker.Api.Controllers;
+using HabitTracker.Api.Formatters;
 using HabitTracker.Api.TelegramWrappers;
 using HabitTracker.Application.Services.Records;
 using HabitTracker.Application.Services.TelegramUsers;
@@ -68,7 +69,7 @@ builder.Services.AddScoped<ZvychajnaTelegramClientWrapper>(_ =>
     return new ZvychajnaTelegramClientWrapper(telegramBotClient);
 });
 
-builder.Services.AddControllers().AddNewtonsoftJson();
+builder.Services.AddControllers(options => options.InputFormatters.Add(new PlainTextInputFormatter())).AddNewtonsoftJson();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
