@@ -1,5 +1,4 @@
 ﻿using HabitTracker.Api.Constants;
-using HabitTracker.Api.Extensions;
 using HabitTracker.Api.Resources;
 using HabitTracker.Api.TelegramWrappers;
 using HabitTracker.Application.Services.Records;

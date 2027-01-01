@@ -1,4 +1,5 @@
 ﻿using HabitTracker.Infrastructure.Repositories.Categories;
+using HabitTracker.Infrastructure.Repositories.LeaderboardMessages;
 using HabitTracker.Infrastructure.Repositories.Records;
 using HabitTracker.Infrastructure.Repositories.TelegramUsers;
 
@@ -11,6 +12,7 @@ public interface IUnitOfWork : IDisposable
     IRecordRepository Records { get; }
     ITelegramUserRepository TelegramUsers { get; }
     ICategoryRepository Categories { get; }
+    ILeaderboardMessageRepository LeaderboardMessages { get; }
 
     Task<int> CompleteAsync();
 }
