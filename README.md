@@ -86,7 +86,8 @@ If the webhook was registered with `allowed_updates` that leave it out, `Webhook
 | Endpoint | Purpose |
 | --- | --- |
 | `POST /Bot/webHook` | Telegram webhook |
-| `GET /Bot/SendMessage?message=` | Sends a message to a hardcoded chat |
+| `GET /Bot/SendMessage?message=` | Sends a short message to a hardcoded chat |
+| `POST /Bot/SendMessage` | The same for a long text: the body is the message (`text/plain`, up to 4096 characters). `?test=true` sends it to the test chat |
 | `GET` or `HEAD /Bot` | Health check |
 | `POST /api/Notifications` | Body `{ "message": "..." }`; sends to a hardcoded chat through the second bot, "Zvychajna" |
 | `/swagger` | Swagger UI, enabled in every environment |
