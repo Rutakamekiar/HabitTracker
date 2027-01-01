@@ -37,6 +37,7 @@ builder.Services
     .AddScoped<CommandProcessor>();
 
 builder.Services.AddHostedService<CommandMenuRegistrar>();
+builder.Services.AddHostedService<WebhookUpdater>();
 
 builder.Services.AddScoped<HabitTrackerTelegramClientWrapper>(_ =>
 {
