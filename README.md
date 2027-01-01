@@ -5,7 +5,8 @@ emoji, the bot records it and keeps a leaderboard in the chat's pinned message.
 
 ## How it looks in Telegram
 
-The reply keyboard has two rows: the chat's emoji categories, then `/start`, `/help` and `/rules`.
+The reply keyboard shows the chat's emoji categories, five per row, then a row with `/start`, `/help`
+and `/rules`. After a layout change, someone has to send `/start` for the chat to get the new keyboard.
 
 1. A member sends a category emoji (as text, a sticker or an animated dice emoji).
 2. The bot saves a record and replies "Зараховано!".

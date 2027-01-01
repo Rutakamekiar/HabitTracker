@@ -7,7 +7,6 @@ using HabitTracker.Infrastructure.Entities;
 using HabitTracker.Infrastructure.UnitOfWork;
 using Microsoft.Extensions.Localization;
 using Telegram.Bot;
-using Telegram.Bot.Types.ReplyMarkups;
 
 namespace HabitTracker.Api.CommandActions;
 
@@ -49,15 +48,9 @@ public class AddCategoryCommand: ICommand
         await _unitOfWork.CompleteAsync();
         
         categories = (await _unitOfWork.Categories.GetAsync(x => x.ChatId == message.Chat!.Id.ToString())).ToArray();
-        var commands = new []{Commands.Start, Commands.Help, Commands.Rules}.Select(x => new KeyboardButton(x));
-        var categoriesIcons = categories.Select(x => new KeyboardButton(x.Icon));
-        var replyKeyboardMarkup = new ReplyKeyboardMarkup([categoriesIcons, commands])
-        {
-            ResizeKeyboard = true,
-        };
         await _telegramBotClient.SendTextMessageAsync(chatId: message.Chat!.Id,
                                                       text: _localizer["CategoryWasAdded", icon],
-                                                      replyMarkup: replyKeyboardMarkup,
+                                                      replyMarkup: ReplyKeyboard.Create(categories),
                                                       replyToMessageId: message.Id);
     }
 }
