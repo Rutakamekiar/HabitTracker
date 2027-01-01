@@ -47,6 +47,7 @@
 {1} - побачиш цю довідку
 {2} - побачиш правила клубу
 {3} 🍺 - додасть категорію з цим емодзі
+{7} 🍺 - видалить категорію, якщо додав її ти. Записи збережуться
 {4} - відмінить запис. Працює тільки як відповідь на твоє повідомлення з емодзі
 {5} - зарахує емодзі, яке я пропустив. Працює тільки як відповідь на повідомлення з емодзі</value>
     </data>
@@ -130,5 +131,20 @@
     </data>
     <data name="CategoryWasUpdated" xml:space="preserve">
         <value>Емодзі категорії '{0}' оновлено</value>
+    </data>
+    <data name="DeleteCategoryDescription" xml:space="preserve">
+        <value>Видалити свою категорію: команда й емодзі</value>
+    </data>
+    <data name="CategoryNotFound" xml:space="preserve">
+        <value>Категорії '{0}' немає</value>
+    </data>
+    <data name="CategoryDeleteForbidden" xml:space="preserve">
+        <value>Категорію '{0}' може видалити тільки той, хто її додав</value>
+    </data>
+    <data name="CategoryWasDeleted" xml:space="preserve">
+        <value>Категорію '{0}' видалено. Записи збережено: {1} {0} поверне її</value>
+    </data>
+    <data name="CategoryWasRestored" xml:space="preserve">
+        <value>Категорію '{0}' повернуто разом із записами</value>
     </data>
 </root>

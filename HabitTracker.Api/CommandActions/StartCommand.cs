@@ -28,7 +28,7 @@ public class StartCommand: ICommand
 
     public async Task ExecuteAsync(HookMessage message)
     {
-        var categories = await _unitOfWork.Categories.GetAsync(x => x.ChatId == message.Chat!.Id.ToString());
+        var categories = await _unitOfWork.Categories.GetActiveAsync(message.Chat!.Id.ToString());
         await _telegramBotClient.SendTextMessageAsync(chatId: message.Chat!.Id,
                                                       text: _localizer["StartCommand"],
                                                       replyMarkup: ReplyKeyboard.Create(categories),

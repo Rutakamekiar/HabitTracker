@@ -32,6 +32,7 @@ builder.Services
     .AddScoped<ICommand, RulesCommand>()
     .AddScoped<ICommand, CancelCommand>()
     .AddScoped<ICommand, AddCategoryCommand>()
+    .AddScoped<ICommand, DeleteCategoryCommand>()
     .AddSingleton<PinnedStatistics>()
     .AddSingleton<CountButtons>()
     .AddSingleton(TimeProvider.System)
