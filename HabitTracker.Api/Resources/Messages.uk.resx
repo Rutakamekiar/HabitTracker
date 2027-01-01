@@ -128,4 +128,7 @@
     <data name="RedoDescription" xml:space="preserve">
         <value>Зарахувати пропущене: дай відповідь на емодзі</value>
     </data>
+    <data name="CategoryWasUpdated" xml:space="preserve">
+        <value>Емодзі категорії '{0}' оновлено</value>
+    </data>
 </root>

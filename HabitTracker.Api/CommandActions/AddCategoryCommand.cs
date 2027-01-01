@@ -14,12 +14,14 @@ public class AddCategoryCommand: ICommand
     private readonly ITelegramBotClient _telegramBotClient;
     private readonly IStringLocalizer<Messages> _localizer;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly PinnedStatistics _pinnedStatistics;
 
-    public AddCategoryCommand(HabitTrackerTelegramClientWrapper habitTrackerTelegramClientWrapper, IStringLocalizer<Messages> localizer, IUnitOfWork unitOfWork)
+    public AddCategoryCommand(HabitTrackerTelegramClientWrapper habitTrackerTelegramClientWrapper, IStringLocalizer<Messages> localizer, IUnitOfWork unitOfWork, PinnedStatistics pinnedStatistics)
     {
         _telegramBotClient = habitTrackerTelegramClientWrapper.TelegramBotClient;
         _localizer = localizer;
         _unitOfWork = unitOfWork;
+        _pinnedStatistics = pinnedStatistics;
     }
 
     public bool MatchesCommand(string message)
@@ -29,7 +31,7 @@ public class AddCategoryCommand: ICommand
 
     public async Task ExecuteAsync(HookMessage message)
     {
-        var icon = SplitWords(message.GetText()).ElementAtOrDefault(1);
+        var icon = SplitWords(message.GetOriginalText()).ElementAtOrDefault(1);
         if (icon == null)
         {
             // Telegram sends the bare command when it is picked from the menu
@@ -37,25 +39,38 @@ public class AddCategoryCommand: ICommand
             return;
         }
 
-        var categories = (await _unitOfWork.Categories.GetAsync(x => x.ChatId == message.Chat!.Id.ToString() && x.Icon == icon)).ToArray();
-        if (categories.Length != 0)
+        var chatId = message.Chat!.Id.ToString();
+        var category = await _unitOfWork.Categories.FindByIconAsync(chatId, icon);
+        // A longer icon is the same emoji with the invisible characters that the stored one has lost
+        var isIconRepaired = category != null && icon.Length > category.Icon.Length;
+        if (category == null)
+        {
+            await _unitOfWork.Categories.AddAsync(new CategoryEntity
+            {
+                Id = Guid.NewGuid().ToString(),
+                ChatId = chatId,
+                Icon = icon
+            });
+        }
+        else if (isIconRepaired)
+        {
+            category.Icon = icon;
+        }
+        else
         {
             await _telegramBotClient.SendTextMessageAsync(chatId:message.Chat!.Id, text: _localizer["CategoryAlreadyExists"], replyToMessageId: message.Id);
             return;
         }
 
-        await _unitOfWork.Categories.AddAsync(new CategoryEntity
-        {
-            Id = Guid.NewGuid().ToString(),
-            ChatId = message.Chat!.Id.ToString(),
-            Icon = icon
-        });
-
         await _unitOfWork.CompleteAsync();
-        
-        categories = (await _unitOfWork.Categories.GetAsync(x => x.ChatId == message.Chat!.Id.ToString())).ToArray();
+        if (isIconRepaired)
+        {
+            _pinnedStatistics.ScheduleUpdate(message.Chat.Id);
+        }
+
+        var categories = (await _unitOfWork.Categories.GetAsync(x => x.ChatId == chatId)).ToArray();
         await _telegramBotClient.SendTextMessageAsync(chatId: message.Chat!.Id,
-                                                      text: _localizer["CategoryWasAdded", icon],
+                                                      text: _localizer[isIconRepaired ? "CategoryWasUpdated" : "CategoryWasAdded", icon],
                                                       replyMarkup: ReplyKeyboard.Create(categories),
                                                       replyToMessageId: message.Id);
     }

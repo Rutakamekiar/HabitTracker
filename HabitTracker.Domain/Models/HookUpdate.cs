@@ -62,30 +62,24 @@ public class HookMessage
     }
 
 
-    public string GetText()
+    /// <summary>The text to compare with commands and categories, without the invisible emoji characters.</summary>
+    public string GetText() => Emoji.Normalize(GetOriginalText());
+
+    /// <summary>The text as it was sent. Use it to store or show an emoji.</summary>
+    public string GetOriginalText()
     {
         if (!string.IsNullOrEmpty(Sticker?.Emoji))
         {
-            return NormalizeEmoji(Sticker.Emoji);
+            return Sticker.Emoji;
         }
         
         if (!string.IsNullOrEmpty(Dice?.Emoji))
         {
-            return NormalizeEmoji(Dice.Emoji);
-        }
-        
-        if (!string.IsNullOrEmpty(Text))
-        {
-            return NormalizeEmoji(Text);
+            return Dice.Emoji;
         }
 
-        return string.Empty;
+        return Text ?? string.Empty;
     }
-
-    private string NormalizeEmoji(string s) =>
-        s.Replace("\uFE0F", "")
-            .Replace("\u200D", "")
-            .Trim();
 }
 
 public class HookChat

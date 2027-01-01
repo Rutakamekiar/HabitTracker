@@ -110,4 +110,7 @@ For two minutes the bot's reply has the buttons -1, +1 and +5. They change the c
     <data name="RedoDescription" xml:space="preserve">
         <value>Count a missed emoji: reply to its message</value>
     </data>
+    <data name="CategoryWasUpdated" xml:space="preserve">
+        <value>The emoji of category '{0}' was updated</value>
+    </data>
 </root>

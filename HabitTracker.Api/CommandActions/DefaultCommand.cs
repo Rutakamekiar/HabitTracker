@@ -93,7 +93,7 @@ public class DefaultCommand: ICommand
     {
         var chatId = message.Chat!.Id.ToString();
         var text = message.GetText();
-        var category = (await _unitOfWork.Categories.GetAsync(x => x.ChatId == chatId && x.Icon == text)).FirstOrDefault();
+        var category = await _unitOfWork.Categories.FindByIconAsync(chatId, text);
         if (category != null)
         {
             return (category, 1);
@@ -105,8 +105,7 @@ public class DefaultCommand: ICommand
             return (null, 0);
         }
 
-        var icon = match.Groups[1].Value;
-        category = (await _unitOfWork.Categories.GetAsync(x => x.ChatId == chatId && x.Icon == icon)).FirstOrDefault();
+        category = await _unitOfWork.Categories.FindByIconAsync(chatId, match.Groups[1].Value);
         // A number too long for int is out of range anyway
         return (category, int.TryParse(match.Groups[2].Value, out var count) ? count : int.MaxValue);
     }

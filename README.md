@@ -24,7 +24,7 @@ Any other text is ignored, although its author is still saved as a user.
 | `/start` | Shows the keyboard |
 | `/help` | Lists the commands |
 | `/rules` | Shows the club rules |
-| `/add_category <emoji>` | Adds a category to this chat and refreshes the keyboard |
+| `/add_category <emoji>` | Adds a category to this chat and refreshes the keyboard. For an existing category whose emoji falls apart, replaces it with the full one |
 | `/cancel` | Sent as a reply to your own emoji message: deletes its records; the message stays |
 | `/redo` | Sent as a reply to an emoji message that was not recorded: processes it again |
 
@@ -62,7 +62,8 @@ If the webhook was registered with `allowed_updates` that leave it out, `Webhook
 
 ### Data
 
-- `Categories`: an emoji that belongs to one chat.
+- `Categories`: an emoji that belongs to one chat, stored as it was sent. Devices send the same emoji with
+  different invisible characters, so compare emojis only with `FindByIconAsync` or `Emoji.Normalize`.
 - `Records`: one count, linked to a user and a category; `⚽ 5` is five records with the same `MessageId`.
   `MessageId` is used to find duplicates and to change the count. `CategoryIcon` is obsolete; use the linked category.
 - `TelegramUsers`: id and username (the id is used when there is no username).
@@ -136,6 +137,5 @@ dotnet ef migrations add <Name> --project HabitTracker.Infrastructure --startup-
 
 ## Known issues
 
-- Emoji normalization strips the zero-width joiner, so compound emojis such as 🏋️‍♂️ are stored and
-  shown as two symbols.
+- A category whose name ends in a digit, such as `123`, cannot be counted with a number (`123 5`).
 - There are no automated tests.
