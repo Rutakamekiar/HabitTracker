@@ -89,6 +89,7 @@ public class RecordService : IRecordService
         
         var records = await _unitOfWork.Records.GetAsync(x => 
             x.ChatId == chatId 
+         && !x.Category.IsDeleted
          && x.CreationDate >= startUtc 
          && x.CreationDate < nextUtc,
             [x => x.TelegramUser, x => x.Category]);

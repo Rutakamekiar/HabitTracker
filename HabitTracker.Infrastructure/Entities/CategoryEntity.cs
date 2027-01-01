@@ -13,6 +13,12 @@ public class CategoryEntity
     
     public required string Icon { get; set; }
 
+    /// <summary>The Telegram id of the user who added the category. Only this user can delete it.</summary>
+    public string? OwnerId { get; set; }
+
+    /// <summary>A deleted category is hidden. The row stays, because deleting it would also delete its records.</summary>
+    public bool IsDeleted { get; set; }
+
     public Category ToModel()
     {
         return new Category

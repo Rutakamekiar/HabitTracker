@@ -25,6 +25,7 @@ Any other text is ignored, although its author is still saved as a user.
 | `/help` | Lists the commands |
 | `/rules` | Shows the club rules |
 | `/add_category <emoji>` | Adds a category to this chat and refreshes the keyboard. For an existing category whose emoji falls apart, replaces it with the full one |
+| `/delete_category <emoji>` | Hides a category; only its owner can. Its records are kept, and `/add_category` brings it back |
 | `/cancel` | Sent as a reply to your own emoji message: deletes its records; the message stays |
 | `/redo` | Sent as a reply to an emoji message that was not recorded: processes it again |
 
@@ -64,6 +65,8 @@ If the webhook was registered with `allowed_updates` that leave it out, `Webhook
 
 - `Categories`: an emoji that belongs to one chat, stored as it was sent. Devices send the same emoji with
   different invisible characters, so compare emojis only with `FindByIconAsync` or `Emoji.Normalize`.
+  `OwnerId` is the user who added it. Never delete a row: the database would delete its records too. Set
+  `IsDeleted` instead.
 - `Records`: one count, linked to a user and a category; `⚽ 5` is five records with the same `MessageId`.
   `MessageId` is used to find duplicates and to change the count. `CategoryIcon` is obsolete; use the linked category.
 - `TelegramUsers`: id and username (the id is used when there is no username).

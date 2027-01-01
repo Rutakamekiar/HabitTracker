@@ -44,6 +44,7 @@ For two minutes the bot's reply has the buttons -1, +1 and +5. They change the c
 {1} - show this help
 {2} - show the rules
 {3} 🍺 - add a category with this emoji
+{7} 🍺 - delete a category that you added. Its records are kept
 {4} - cancel a record. Send it only as a reply to your emoji message
 {5} - count an emoji the bot missed. Send it only as a reply to the emoji message</value>
     </data>
@@ -105,5 +106,20 @@ For two minutes the bot's reply has the buttons -1, +1 and +5. They change the c
     </data>
     <data name="CategoryWasUpdated" xml:space="preserve">
         <value>The emoji of category '{0}' was updated</value>
+    </data>
+    <data name="DeleteCategoryDescription" xml:space="preserve">
+        <value>Delete your category: the command and an emoji</value>
+    </data>
+    <data name="CategoryNotFound" xml:space="preserve">
+        <value>There is no category '{0}'</value>
+    </data>
+    <data name="CategoryDeleteForbidden" xml:space="preserve">
+        <value>Only the person who added category '{0}' can delete it</value>
+    </data>
+    <data name="CategoryWasDeleted" xml:space="preserve">
+        <value>Category '{0}' was deleted. Its records are kept: {1} {0} brings it back</value>
+    </data>
+    <data name="CategoryWasRestored" xml:space="preserve">
+        <value>Category '{0}' is back with its records</value>
     </data>
 </root>
