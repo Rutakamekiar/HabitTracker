@@ -41,6 +41,7 @@ builder.Services
 
 builder.Services.AddHostedService<CommandMenuRegistrar>();
 builder.Services.AddHostedService<WebhookUpdater>();
+builder.Services.AddHostedService<MonthlySummary>();
 
 // Services stop in reverse order: the queue first, then the updates that its last messages scheduled
 builder.Services

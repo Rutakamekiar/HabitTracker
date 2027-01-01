@@ -16,4 +16,6 @@ public class ApplicationDbContext : DbContext
     public DbSet<CategoryEntity> Categories { get; set; }
 
     public DbSet<LeaderboardMessageEntity> LeaderboardMessages { get; set; }
+
+    public DbSet<MonthlySummaryEntity> MonthlySummaries { get; set; }
 }
