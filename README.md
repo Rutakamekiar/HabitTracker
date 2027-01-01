@@ -7,12 +7,13 @@ emoji, the bot records it and keeps a leaderboard in the chat's pinned message.
 
 The reply keyboard shows the chat's emoji categories, five per row. After a layout change, someone has to
 send `/start` for the chat to get the new keyboard. Commands are in Telegram's `/` menu, which
-`CommandMenuRegistrar` publishes at startup; `/cancel` and `/redo` are not in the menu.
+`CommandMenuRegistrar` publishes at startup.
 
-1. A member sends a category emoji (as text, a sticker or an animated dice emoji).
-2. The bot saves a record and replies "Зараховано!" with a "Скасувати" button. For two minutes the author
-   can cancel the record with it; then the button disappears. The emoji message stays, so `/redo` can
-   count it again.
+1. A member sends a category emoji (as text, a sticker or an animated dice emoji). An emoji and a number,
+   such as `⚽ 5`, counts several times at once, up to 20.
+2. The bot saves the records and replies "Зараховано!" with the buttons `-1`, `+1` and `+5`. The author can
+   change the count with them; at zero the records are deleted. The buttons disappear after two minutes
+   without clicks. The emoji message stays, so `/redo` can count it again.
 3. The bot edits the pinned message, or sends and pins a new one if it can't. The leaderboard shows
    the count per user in each category for the current calendar year, Kyiv time.
 
@@ -24,7 +25,7 @@ Any other text is ignored, although its author is still saved as a user.
 | `/help` | Lists the commands |
 | `/rules` | Shows the club rules |
 | `/add_category <emoji>` | Adds a category to this chat and refreshes the keyboard |
-| `/cancel` | Sent as a reply to your own emoji message: deletes the record; the message stays |
+| `/cancel` | Sent as a reply to your own emoji message: deletes its records; the message stays |
 | `/redo` | Sent as a reply to an emoji message that was not recorded: processes it again |
 
 In groups Telegram sends `/start@BotName`. `CommandProcessor` removes this bot's name and ignores
@@ -46,18 +47,24 @@ References go Api → Application → Infrastructure → Domain.
 An update travels like this:
 
 1. Telegram calls `POST /Bot/webHook` (`BotController`).
-2. `HookMessage.GetText()` takes the sticker, dice or text value and normalizes the emoji.
-3. `CommandProcessor` runs the first `ICommand` whose `MatchesCommand` returns true.
-4. If none matches, `DefaultCommand` treats the text as a category emoji.
+2. The controller puts the message in `MessageQueue` and answers at once. The queue processes messages one
+   by one. It lives in memory: a normal restart finishes it first, but a crash loses it (`/redo` helps).
+3. `HookMessage.GetText()` takes the sticker, dice or text value and normalizes the emoji.
+4. `CommandProcessor` runs the first `ICommand` whose `MatchesCommand` returns true.
+5. If none matches, `DefaultCommand` treats the text as a category emoji with an optional number.
 
-Clicks on the "Скасувати" button arrive at the same webhook as `callback_query` and go to `CancelButton`.
+Button clicks arrive at the same webhook as `callback_query` and go to `CountButtons`, not to the queue. A
+click changes the number in memory and shows it in a popup; two seconds after the last click the database
+and the reply are updated once. The leaderboard waits two seconds in the same way (`Debouncer`).
+Telegram allows about 20 messages a minute in a group; `RateLimitHandler` waits and repeats what it rejects.
+
 If the webhook was registered with `allowed_updates` that leave it out, `WebhookUpdater` adds it at startup.
 
 ### Data
 
 - `Categories`: an emoji that belongs to one chat.
-- `Records`: one tap, linked to a user and a category. `MessageId` is used to find duplicates and to
-  cancel. `CategoryIcon` is obsolete; use the linked category.
+- `Records`: one count, linked to a user and a category; `⚽ 5` is five records with the same `MessageId`.
+  `MessageId` is used to find duplicates and to change the count. `CategoryIcon` is obsolete; use the linked category.
 - `TelegramUsers`: id and username (the id is used when there is no username).
 
 ### HTTP endpoints

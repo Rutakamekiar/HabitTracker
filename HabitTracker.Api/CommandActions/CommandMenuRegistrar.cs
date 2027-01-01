@@ -37,6 +37,8 @@ public class CommandMenuRegistrar : BackgroundService
                 CreateCommand(Commands.Help, "HelpDescription"),
                 CreateCommand(Commands.Rules, "RulesDescription"),
                 CreateCommand(Commands.AddCategory, "AddCategoryDescription"),
+                CreateCommand(Commands.Cancel, "CancelDescription"),
+                CreateCommand(Commands.Redo, "RedoDescription"),
             ], cancellationToken: stoppingToken);
         }
         catch (Exception e)

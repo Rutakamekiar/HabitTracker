@@ -14,21 +14,22 @@ public class RecordService : IRecordService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task CreateAsync(Category category, TelegramUser user, HookMessage message)
+    public async Task CreateAsync(Category category, TelegramUser user, HookMessage message, int count)
     {
-        var record = new RecordEntity
+        for (var i = 0; i < count; i++)
         {
-            Id = Guid.NewGuid()
-                .ToString(),
-            ChatId = message.Chat!.Id.ToString(),
-            CategoryId = category.Id,
-            CategoryIcon = category.Icon,
-            TelegramUserId = user.Id,
-            CreationDate = message.GetDate(),
-            MessageId = message.Id,
-        };
-        
-        await _unitOfWork.Records.AddAsync(record);
+            await _unitOfWork.Records.AddAsync(new RecordEntity
+            {
+                Id = Guid.NewGuid().ToString(),
+                ChatId = message.Chat!.Id.ToString(),
+                CategoryId = category.Id,
+                CategoryIcon = category.Icon,
+                TelegramUserId = user.Id,
+                CreationDate = message.GetDate(),
+                MessageId = message.Id,
+            });
+        }
+
         await _unitOfWork.CompleteAsync();
     }
     
@@ -36,6 +37,42 @@ public class RecordService : IRecordService
     {
         var entity = await _unitOfWork.Records.GetByMessageIdAsync(chatId, messageId);
         return entity?.ToModel();
+    }
+
+    public Task<int> CountByMessageIdAsync(string chatId, int messageId)
+    {
+        return _unitOfWork.Records.AsQueryable(x => x.ChatId == chatId && x.MessageId == messageId).CountAsync();
+    }
+
+    public async Task SetCountAsync(string chatId, int messageId, int count)
+    {
+        var records = await _unitOfWork.Records.AsQueryable(x => x.ChatId == chatId && x.MessageId == messageId).ToListAsync();
+        if (records.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var record in records.Skip(count))
+        {
+            _unitOfWork.Records.Delete(record);
+        }
+
+        var sample = records[0];
+        for (var i = records.Count; i < count; i++)
+        {
+            await _unitOfWork.Records.AddAsync(new RecordEntity
+            {
+                Id = Guid.NewGuid().ToString(),
+                ChatId = sample.ChatId,
+                CategoryId = sample.CategoryId,
+                CategoryIcon = sample.CategoryIcon,
+                TelegramUserId = sample.TelegramUserId,
+                CreationDate = sample.CreationDate,
+                MessageId = sample.MessageId,
+            });
+        }
+
+        await _unitOfWork.CompleteAsync();
     }
 
     public async Task<List<StatisticResult>> GetStatisticsByChatIdAsync(string chatId)

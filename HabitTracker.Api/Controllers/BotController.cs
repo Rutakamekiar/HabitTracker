@@ -1,9 +1,8 @@
+using HabitTracker.Api.Background;
 using HabitTracker.Api.CommandActions;
-using HabitTracker.Api.Resources;
 using HabitTracker.Api.TelegramWrappers;
 using HabitTracker.Domain.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Localization;
 using Telegram.Bot;
 
 namespace HabitTracker.Api.Controllers;
@@ -14,19 +13,17 @@ public class BotController : ControllerBase
 {
     public const string ChatId = "-686408418";
 
-    private readonly CommandProcessor _commandProcessor;
-    private readonly CancelButton _cancelButton;
+    private readonly MessageQueue _messageQueue;
+    private readonly CountButtons _countButtons;
     private readonly ITelegramBotClient _telegramBotClient;
     private readonly ILogger<BotController> _logger;
-    private readonly IStringLocalizer<Messages> _localizer;
 
-    public BotController(CommandProcessor commandProcessor, CancelButton cancelButton, HabitTrackerTelegramClientWrapper habitTrackerTelegramClientWrapper, ILogger<BotController> logger, IStringLocalizer<Messages> localizer)
+    public BotController(MessageQueue messageQueue, CountButtons countButtons, HabitTrackerTelegramClientWrapper habitTrackerTelegramClientWrapper, ILogger<BotController> logger)
     {
-        _commandProcessor = commandProcessor;
-        _cancelButton = cancelButton;
+        _messageQueue = messageQueue;
+        _countButtons = countButtons;
         _telegramBotClient = habitTrackerTelegramClientWrapper.TelegramBotClient;
         _logger = logger;
-        _localizer = localizer;
     }
 
     [HttpPost("webHook")]
@@ -43,38 +40,15 @@ public class BotController : ControllerBase
             return Ok();
         }
         
-        try
-        {
-            await _commandProcessor.ProcessCommandAsync(update.Message);
-        }
-        catch (Exception e)
-        {
-            _logger.LogError(e.Message);
-            try
-            {
-                await _telegramBotClient.SendTextMessageAsync(chatId: update.Message.Chat!.Id,
-                    text: _localizer["UnhandledException"],
-                    replyToMessageId: update.Message.Id);
-            }
-            catch (Exception e2)
-            {
-                _logger.LogCritical(e2.Message);
-
-                await _telegramBotClient.SendTextMessageAsync(chatId: update.Message.Chat!.Id,
-                    text: _localizer["UnableToRespondTo"]);
-                await _telegramBotClient.SendTextMessageAsync(chatId:update.Message.Chat!.Id,
-                    text: e2.Message);
-            }
-        }
-
-        return Ok();
+        // Telegram repeats the update later if the app is shutting down
+        return _messageQueue.TryAdd(update.Message) ? Ok() : StatusCode(StatusCodes.Status503ServiceUnavailable);
     }
     
     private async Task HandleClickAsync(HookCallbackQuery click)
     {
         try
         {
-            await _cancelButton.HandleClickAsync(click);
+            await _countButtons.HandleClickAsync(click);
         }
         catch (Exception e)
         {

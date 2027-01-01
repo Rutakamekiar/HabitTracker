@@ -15,13 +15,15 @@ public class CancelCommand: ICommand
     private readonly IRecordService _recordService;
     private readonly IStringLocalizer<Messages> _localizer;
     private readonly PinnedStatistics _pinnedStatistics;
+    private readonly CountButtons _countButtons;
 
-    public CancelCommand(HabitTrackerTelegramClientWrapper wrapper, IRecordService recordService, IStringLocalizer<Messages> localizer, PinnedStatistics pinnedStatistics)
+    public CancelCommand(HabitTrackerTelegramClientWrapper wrapper, IRecordService recordService, IStringLocalizer<Messages> localizer, PinnedStatistics pinnedStatistics, CountButtons countButtons)
     {
         _telegramBotClient = wrapper.TelegramBotClient;
         _recordService = recordService;
         _localizer = localizer;
         _pinnedStatistics = pinnedStatistics;
+        _countButtons = countButtons;
     }
 
     public bool MatchesCommand(string message)
@@ -53,20 +55,11 @@ public class CancelCommand: ICommand
             return;
         }
         
-        await _recordService.DeleteAsync(record.Id);
-        // The emoji message stays, as with the cancel button, so /redo can count it again
+        await _countButtons.DeleteRecordsAsync(message.Chat!.Id, message.ReplyToMessage.Id);
+        _pinnedStatistics.ScheduleUpdate(message.Chat.Id);
+        // The emoji message stays, so /redo can count it again
         await _telegramBotClient.SendTextMessageAsync(message.Chat!.Id,
             _localizer["RecordWasDeleted"],
             replyToMessageId: message.Id);
-        try
-        {
-            await _pinnedStatistics.UpdateAsync(message.Chat!.Id);
-        }
-        catch (Exception)
-        {
-            await _telegramBotClient.SendTextMessageAsync(chatId: message.Chat!.Id,
-                text: _localizer["CantUpdateStatistic"],
-                replyToMessageId: message.Id);
-        }
     }
 }

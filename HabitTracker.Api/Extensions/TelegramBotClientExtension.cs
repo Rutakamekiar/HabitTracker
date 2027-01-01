@@ -1,4 +1,5 @@
 ﻿using Telegram.Bot;
+using Telegram.Bot.Exceptions;
 
 namespace HabitTracker.Api.Extensions;
 
@@ -19,6 +20,10 @@ public static class TelegramBotClientExtensions
             {
                 await telegramBotClient.EditMessageTextAsync(chat.Id, chat.PinnedMessage.MessageId, text);
             }
+        }
+        catch (ApiRequestException e) when (e.Message.Contains("message is not modified"))
+        {
+            // The text is already up to date
         }
         catch (Exception)
         {

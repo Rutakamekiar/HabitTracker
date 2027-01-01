@@ -1,3 +1,4 @@
+using HabitTracker.Api.Background;
 using HabitTracker.Api.Extensions;
 using HabitTracker.Api.Resources;
 using HabitTracker.Api.TelegramWrappers;
@@ -10,20 +11,46 @@ namespace HabitTracker.Api.CommandActions;
 /// <summary>Keeps the leaderboard in the chat's pinned message up to date.</summary>
 public class PinnedStatistics
 {
-    private readonly ITelegramBotClient _telegramBotClient;
-    private readonly IRecordService _recordService;
-    private readonly IStringLocalizer<Messages> _localizer;
+    private static readonly TimeSpan Delay = TimeSpan.FromSeconds(2);
 
-    public PinnedStatistics(HabitTrackerTelegramClientWrapper wrapper, IRecordService recordService, IStringLocalizer<Messages> localizer)
+    private readonly ITelegramBotClient _telegramBotClient;
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly Debouncer _debouncer;
+    private readonly IStringLocalizer<Messages> _localizer;
+    private readonly ILogger<PinnedStatistics> _logger;
+
+    public PinnedStatistics(HabitTrackerTelegramClientWrapper wrapper, IServiceScopeFactory scopeFactory, Debouncer debouncer, IStringLocalizer<Messages> localizer, ILogger<PinnedStatistics> logger)
     {
         _telegramBotClient = wrapper.TelegramBotClient;
-        _recordService = recordService;
+        _scopeFactory = scopeFactory;
+        _debouncer = debouncer;
         _localizer = localizer;
+        _logger = logger;
     }
 
-    public async Task UpdateAsync(long chatId)
+    /// <summary>Updates the leaderboard soon. Changes that follow each other quickly share one update.</summary>
+    public void ScheduleUpdate(long chatId)
     {
-        var results = await _recordService.GetStatisticsByChatIdAsync(chatId.ToString());
+        _debouncer.Schedule($"statistics:{chatId}", Delay, () => UpdateAsync(chatId));
+    }
+
+    private async Task UpdateAsync(long chatId)
+    {
+        try
+        {
+            await _telegramBotClient.ForceUpdatePinnedMessage(chatId, await GetTextAsync(chatId));
+        }
+        catch (Exception e)
+        {
+            _logger.LogError($"Cannot update statistics: {e.Message}");
+            await _telegramBotClient.SendTextMessageAsync(chatId, _localizer["CantUpdateStatistic"]);
+        }
+    }
+
+    private async Task<string> GetTextAsync(long chatId)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        var results = await scope.ServiceProvider.GetRequiredService<IRecordService>().GetStatisticsByChatIdAsync(chatId.ToString());
         var categories = results.GroupBy(x => x.CategoryIcon)
             .Select(category => category.OrderByDescending(x => x.Count).ToArray())
             .Select(orderedCategory => $"""
@@ -33,7 +60,6 @@ public class PinnedStatistics
             .ToArray();
 
         // The list is empty after the only record of the year is cancelled
-        var text = categories.Length == 0 ? _localizer["StatisticsEmpty"].Value : string.Join("\n\n", categories);
-        await _telegramBotClient.ForceUpdatePinnedMessage(chatId, text);
+        return categories.Length == 0 ? _localizer["StatisticsEmpty"] : string.Join("\n\n", categories);
     }
 }
