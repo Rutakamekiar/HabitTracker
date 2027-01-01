@@ -54,8 +54,7 @@ public class CancelCommand: ICommand
         }
         
         await _recordService.DeleteAsync(record.Id);
-        await _telegramBotClient.DeleteMessageAsync(message.Chat!.Id,
-            message.ReplyToMessage.Id);
+        // The emoji message stays, as with the cancel button, so /redo can count it again
         await _telegramBotClient.SendTextMessageAsync(message.Chat!.Id,
             _localizer["RecordWasDeleted"],
             replyToMessageId: message.Id);
