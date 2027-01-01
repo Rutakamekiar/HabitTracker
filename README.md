@@ -21,7 +21,7 @@ send `/start` for the chat to get the new keyboard. Commands are in Telegram's `
 
 On the first day of each month at 10:00, Kyiv time, `MonthlySummary` posts the top three of each category for the past
 month and the biggest growth of one user in one category. If the bot is down at that time, it posts when it starts.
-Render stops the free service when nobody writes, so the post can wait for the first message after 10:00.
+Render can stop the free service at any time (see [Known issues](#known-issues)), so the post can be late.
 
 Any other text is ignored, although its author is still saved as a user.
 
@@ -57,7 +57,7 @@ An update travels like this:
 
 1. Telegram calls `POST /Bot/webHook` (`BotController`).
 2. The controller puts the message in `MessageQueue` and answers at once. The queue processes messages one
-   by one. It lives in memory: a normal restart finishes it first, but a crash loses it (`/redo` helps).
+   by one. It lives in memory: a normal restart finishes it first, but a crash loses it (see [Known issues](#known-issues)).
 3. `HookMessage.GetText()` takes the sticker, dice or text value and normalizes the emoji.
 4. `CommandProcessor` runs the first `ICommand` whose `MatchesCommand` returns true.
 5. If none matches, `DefaultCommand` treats the text as a category emoji with an optional number.
@@ -153,3 +153,30 @@ dotnet ef migrations add <Name> --project HabitTracker.Infrastructure --startup-
 
 - A category whose name ends in a digit, such as `123`, cannot be counted with a number (`123 5`).
 - There are no automated tests.
+- Render can stop the free service and not start it again. On 31 December 2026 the bot was down for 13 hours, although
+  UptimeRobot sends `HEAD /Bot` every five minutes; it started when someone opened the address in a browser.
+  The cause is not known. If this repeats, add a second monitor that sends `GET`, or move to a paid plan.
+- A crash loses the messages that wait in `MessageQueue`, see below.
+
+### Messages lost in a crash
+
+**Problem.** The webhook answers Telegram before the message is processed, so Telegram does not send it again. Until
+then the message is only in memory. If the process is killed, the waiting messages are lost and nobody is told.
+Usually the queue is empty or very short, so the risk is small. `/redo` recovers a lost emoji message, if someone
+notices it.
+
+**Possible solution** (not implemented):
+
+1. Before answering Telegram, save the message in a new `PendingMessages` table, with the chat id and message id as
+   the key, so that a repeated update is not saved twice. If saving fails, answer with an error: Telegram will
+   send the update again.
+2. Delete the row after processing. At startup, first process the rows that are left, oldest first.
+3. Save only commands and category emojis. The group also chats, and that text does not need to be stored.
+
+Things to consider:
+
+- A crash between processing and deleting the row repeats the message. Emoji messages are safe, because
+  `DefaultCommand` skips a message that already has records. A command could answer twice.
+- A message that crashes the bot would do it again at every start, so count the attempts and give up after a few.
+- Database load: one small insert and one delete per saved message. The bot already queries the database for every
+  text message, so this should stay far from the limits of the free Neon plan; check them before starting.
