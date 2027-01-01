@@ -51,7 +51,7 @@ An update travels like this:
 4. If none matches, `DefaultCommand` treats the text as a category emoji.
 
 Clicks on the "Скасувати" button arrive at the same webhook as `callback_query` and go to `CancelButton`.
-If the webhook was registered with `allowed_updates`, the list must include `callback_query`.
+If the webhook was registered with `allowed_updates` that leave it out, `WebhookUpdater` adds it at startup.
 
 ### Data
 
