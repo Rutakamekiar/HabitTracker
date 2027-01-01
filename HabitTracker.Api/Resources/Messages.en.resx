@@ -60,4 +60,19 @@
     <data name="CategoryWasAdded" xml:space="preserve">
         <value>Category '{0}' was added</value>
     </data>
+    <data name="CategoryIconMissing" xml:space="preserve">
+        <value>Add an emoji after the command, for example: {0} 🍺</value>
+    </data>
+    <data name="StartDescription" xml:space="preserve">
+        <value>Show the category buttons</value>
+    </data>
+    <data name="HelpDescription" xml:space="preserve">
+        <value>Show help</value>
+    </data>
+    <data name="RulesDescription" xml:space="preserve">
+        <value>Show the rules</value>
+    </data>
+    <data name="AddCategoryDescription" xml:space="preserve">
+        <value>Add a category: the command and an emoji</value>
+    </data>
 </root>

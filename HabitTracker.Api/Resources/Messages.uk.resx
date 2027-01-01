@@ -84,4 +84,19 @@
     <data name="CategoryWasAdded" xml:space="preserve">
         <value>Категорію '{0}' було додано</value>
     </data>
+    <data name="CategoryIconMissing" xml:space="preserve">
+        <value>Додай емодзі після команди, наприклад: {0} 🍺</value>
+    </data>
+    <data name="StartDescription" xml:space="preserve">
+        <value>Показати кнопки категорій</value>
+    </data>
+    <data name="HelpDescription" xml:space="preserve">
+        <value>Показати довідку</value>
+    </data>
+    <data name="RulesDescription" xml:space="preserve">
+        <value>Показати правила клубу</value>
+    </data>
+    <data name="AddCategoryDescription" xml:space="preserve">
+        <value>Додати категорію: команда й емодзі</value>
+    </data>
 </root>

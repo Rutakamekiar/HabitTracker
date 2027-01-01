@@ -1,4 +1,5 @@
-﻿using HabitTracker.Api.Constants;
+﻿using System.Text.RegularExpressions;
+using HabitTracker.Api.Constants;
 using HabitTracker.Api.Resources;
 using HabitTracker.Api.TelegramWrappers;
 using HabitTracker.Application.Services.Records;
@@ -25,14 +26,15 @@ public class CommandProcessor
 
     public async Task ProcessCommandAsync(HookMessage message)
     {
-        var command = _commands.FirstOrDefault(x => x.MatchesCommand(message.GetText()));
+        var text = await RemoveBotMentionAsync(message.GetText());
+        var command = _commands.FirstOrDefault(x => x.MatchesCommand(text));
         if (command != null)
         {
             await command.ExecuteAsync(message);
         }
         else
         {
-            if (message.GetText() == Commands.Redo)
+            if (text == Commands.Redo)
             {
                 message = message.ReplyToMessage!;
                 var record = await _recordService.GetByMessageIdAsync(message.Chat!.Id.ToString(), message.Id);
@@ -48,5 +50,21 @@ public class CommandProcessor
             var defaultCommand = _commands.FirstOrDefault(x => x.MatchesCommand(Commands.Default))!;
             await defaultCommand.ExecuteAsync(message);
         }
+    }
+
+    // In groups Telegram sends "/start@BotName". Commands for other bots keep their mention, so they match nothing.
+    private async Task<string> RemoveBotMentionAsync(string text)
+    {
+        var mention = Regex.Match(text, @"^/\w+(@\w+)");
+        if (!mention.Success)
+        {
+            return text;
+        }
+
+        var bot = await _telegramBotClient.GetMeAsync();
+        var name = mention.Groups[1];
+        return name.Value.Equals($"@{bot.Username}", StringComparison.OrdinalIgnoreCase)
+            ? text.Remove(name.Index, name.Length)
+            : text;
     }
 }
