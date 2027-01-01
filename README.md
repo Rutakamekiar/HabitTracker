@@ -5,8 +5,9 @@ emoji, the bot records it and keeps a leaderboard in the chat's pinned message.
 
 ## How it looks in Telegram
 
-The reply keyboard shows the chat's emoji categories, five per row, then a row with `/start`, `/help`
-and `/rules`. After a layout change, someone has to send `/start` for the chat to get the new keyboard.
+The reply keyboard shows the chat's emoji categories, five per row. After a layout change, someone has to
+send `/start` for the chat to get the new keyboard. Commands are in Telegram's `/` menu, which
+`CommandMenuRegistrar` publishes at startup; `/cancel` and `/redo` are not in the menu.
 
 1. A member sends a category emoji (as text, a sticker or an animated dice emoji).
 2. The bot saves a record and replies "Зараховано!".
@@ -24,7 +25,8 @@ Any other text is ignored, although its author is still saved as a user.
 | `/cancel` | Sent as a reply to your own emoji message: deletes the record and that message |
 | `/redo` | Sent as a reply to an emoji message that was not recorded: processes it again |
 
-Commands must match exactly, so `/start@BotName` is not recognised.
+In groups Telegram sends `/start@BotName`. `CommandProcessor` removes this bot's name and ignores
+commands meant for other bots.
 
 ## Architecture
 
@@ -107,7 +109,8 @@ docker run -p 8080:8080 --env-file <path-to-env-file> habittracker
 ## Common changes
 
 **Add a command:** add a constant to `Constants/Commands.cs`, implement `ICommand` in
-`CommandActions/`, register it in `Program.cs`, and add its texts to the resource files.
+`CommandActions/`, register it in `Program.cs`, add it to
+`CommandMenuRegistrar` to show it in the menu, and add its texts to the resource files.
 
 **Change a text:** edit `HabitTracker.Api/Resources/`. `Messages.uk.resx` is Ukrainian, the default
 language; `Messages.en.resx` is English; `Messages.resx` is the fallback.

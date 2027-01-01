@@ -33,6 +33,8 @@ builder.Services
     .AddScoped<ICommand, AddCategoryCommand>()
     .AddScoped<CommandProcessor>();
 
+builder.Services.AddHostedService<CommandMenuRegistrar>();
+
 builder.Services.AddScoped<HabitTrackerTelegramClientWrapper>(_ =>
 {
     var token = builder.Configuration["TelegramToken"] ?? throw new ArgumentException("Telegram token is not set");
@@ -71,10 +73,10 @@ using (var scope = app.Services.CreateScope())
     });
 }
 
-var supportedCultures = new[] { new CultureInfo("en"), new CultureInfo("uk") };
+var supportedCultures = new[] { new CultureInfo("en"), new CultureInfo(Cultures.Default) };
 app.UseRequestLocalization(new RequestLocalizationOptions
 {
-    DefaultRequestCulture = new RequestCulture("uk"),
+    DefaultRequestCulture = new RequestCulture(Cultures.Default),
     SupportedCultures = supportedCultures,
     SupportedUICultures = supportedCultures
 });

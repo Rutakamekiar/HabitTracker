@@ -1,5 +1,4 @@
-﻿using System.Text.RegularExpressions;
-using HabitTracker.Api.Constants;
+﻿using HabitTracker.Api.Constants;
 using HabitTracker.Api.Resources;
 using HabitTracker.Api.TelegramWrappers;
 using HabitTracker.Domain.Models;
@@ -25,12 +24,19 @@ public class AddCategoryCommand: ICommand
 
     public bool MatchesCommand(string message)
     {
-        return Regex.IsMatch(message, Commands.AddCategory);
+        return SplitWords(message).FirstOrDefault() == Commands.AddCategory;
     }
 
     public async Task ExecuteAsync(HookMessage message)
     {
-        var icon = message.GetText().Split(" ")[1];
+        var icon = SplitWords(message.GetText()).ElementAtOrDefault(1);
+        if (icon == null)
+        {
+            // Telegram sends the bare command when it is picked from the menu
+            await _telegramBotClient.SendTextMessageAsync(chatId: message.Chat!.Id, text: _localizer["CategoryIconMissing", Commands.AddCategory], replyToMessageId: message.Id);
+            return;
+        }
+
         var categories = (await _unitOfWork.Categories.GetAsync(x => x.ChatId == message.Chat!.Id.ToString() && x.Icon == icon)).ToArray();
         if (categories.Length != 0)
         {
@@ -53,4 +59,6 @@ public class AddCategoryCommand: ICommand
                                                       replyMarkup: ReplyKeyboard.Create(categories),
                                                       replyToMessageId: message.Id);
     }
+
+    private static string[] SplitWords(string text) => text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
 }

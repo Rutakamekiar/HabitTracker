@@ -1,4 +1,3 @@
-using HabitTracker.Api.Constants;
 using HabitTracker.Infrastructure.Entities;
 using Telegram.Bot.Types.ReplyMarkups;
 
@@ -8,12 +7,16 @@ public static class ReplyKeyboard
 {
     private const int CategoriesPerRow = 5;
 
-    public static ReplyKeyboardMarkup Create(IEnumerable<CategoryEntity> categories)
+    public static IReplyMarkup Create(IEnumerable<CategoryEntity> categories)
     {
-        var categoryRows = categories.Select(x => new KeyboardButton(x.Icon)).Chunk(CategoriesPerRow);
-        var commandRow = new[] { Commands.Start, Commands.Help, Commands.Rules }.Select(x => new KeyboardButton(x));
+        var rows = categories.Select(x => new KeyboardButton(x.Icon)).Chunk(CategoriesPerRow).ToArray();
+        if (rows.Length == 0)
+        {
+            // Telegram rejects a keyboard without buttons
+            return new ReplyKeyboardRemove();
+        }
 
-        return new ReplyKeyboardMarkup([..categoryRows, commandRow])
+        return new ReplyKeyboardMarkup(rows)
         {
             ResizeKeyboard = true,
         };
