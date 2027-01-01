@@ -54,6 +54,9 @@ namespace HabitTracker.Infrastructure.Migrations
                     b.Property<int>("MessageId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Year")
+                        .HasColumnType("integer");
+
                     b.HasKey("ChatId");
 
                     b.ToTable("LeaderboardMessages");
