@@ -24,7 +24,7 @@ Any other text is ignored, although its author is still saved as a user.
 | `/help` | Lists the commands |
 | `/rules` | Shows the club rules |
 | `/add_category <emoji>` | Adds a category to this chat and refreshes the keyboard |
-| `/cancel` | Sent as a reply to your own emoji message: deletes the record and that message |
+| `/cancel` | Sent as a reply to your own emoji message: deletes the record; the message stays |
 | `/redo` | Sent as a reply to an emoji message that was not recorded: processes it again |
 
 In groups Telegram sends `/start@BotName`. `CommandProcessor` removes this bot's name and ignores
