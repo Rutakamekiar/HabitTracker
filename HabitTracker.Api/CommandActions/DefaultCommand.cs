@@ -1,5 +1,4 @@
 ﻿using HabitTracker.Api.Constants;
-using HabitTracker.Api.Extensions;
 using HabitTracker.Api.Resources;
 using HabitTracker.Api.TelegramWrappers;
 using HabitTracker.Application.Services.Records;
@@ -19,13 +18,17 @@ public class DefaultCommand: ICommand
     private readonly ILogger<DefaultCommand> _logger;
     private readonly IStringLocalizer<Messages> _localizer;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly PinnedStatistics _pinnedStatistics;
+    private readonly CancelButton _cancelButton;
 
     public DefaultCommand(HabitTrackerTelegramClientWrapper wrapper,
                           ITelegramUserService telegramUserService,
                           IRecordService recordService,
                           ILogger<DefaultCommand> logger,
                           IStringLocalizer<Messages> localizer,
-                          IUnitOfWork unitOfWork)
+                          IUnitOfWork unitOfWork,
+                          PinnedStatistics pinnedStatistics,
+                          CancelButton cancelButton)
     {
         _telegramBotClient = wrapper.TelegramBotClient;
         _telegramUserService = telegramUserService;
@@ -33,6 +36,8 @@ public class DefaultCommand: ICommand
         _logger = logger;
         _localizer = localizer;
         _unitOfWork = unitOfWork;
+        _pinnedStatistics = pinnedStatistics;
+        _cancelButton = cancelButton;
     }
 
     public bool MatchesCommand(string message)
@@ -58,9 +63,7 @@ public class DefaultCommand: ICommand
             try
             {
                 await _recordService.CreateAsync(category.ToModel(), user, message);
-                await _telegramBotClient.SendTextMessageAsync(chatId: message.Chat!.Id,
-                    text: _localizer["Counted"],
-                    replyToMessageId: message.Id);
+                await _cancelButton.SendCountedReplyAsync(message);
             }
             catch (Exception e)
             {
@@ -72,8 +75,7 @@ public class DefaultCommand: ICommand
             
             try
             {
-                var results = await _recordService.GetStatisticsByChatIdAsync(message.Chat!.Id.ToString());
-                await UpdatePinnedStatistics(results, message);
+                await _pinnedStatistics.UpdateAsync(message.Chat!.Id);
             }
             catch (Exception e)
             {
@@ -81,27 +83,6 @@ public class DefaultCommand: ICommand
                 await _telegramBotClient.SendTextMessageAsync(chatId: message.Chat!.Id,
                                                               text: _localizer["CantUpdateStatistic"],
                                                               replyToMessageId: message.Id);
-            }
-        }
-    }
-    
-    
-    private async Task UpdatePinnedStatistics(IEnumerable<StatisticResult> statisticResults, HookMessage message)
-    {
-        var messages = statisticResults.GroupBy(x => x.CategoryIcon)
-                                       .Select(category => category.OrderByDescending(x => x.Count).ToArray())
-                                       .Select(orderedCategory => $"""
-                                                                   {orderedCategory.First().CategoryIcon}
-                                                                   {string.Join('\n', orderedCategory.Select(x => $"{x.Username}: {x.Count}"))}
-                                                                   """)
-                                       .ToList();
-
-        if (messages.Any())
-        {
-            var messageText = string.Join("\n\n", messages);
-            if (message.Chat != null)
-            {
-                await _telegramBotClient.ForceUpdatePinnedMessage(message.Chat.Id, messageText);
             }
         }
     }

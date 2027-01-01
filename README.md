@@ -10,7 +10,9 @@ send `/start` for the chat to get the new keyboard. Commands are in Telegram's `
 `CommandMenuRegistrar` publishes at startup; `/cancel` and `/redo` are not in the menu.
 
 1. A member sends a category emoji (as text, a sticker or an animated dice emoji).
-2. The bot saves a record and replies "Зараховано!".
+2. The bot saves a record and replies "Зараховано!" with a "Скасувати" button. For two minutes the author
+   can cancel the record with it; then the button disappears. The emoji message stays, so `/redo` can
+   count it again.
 3. The bot edits the pinned message, or sends and pins a new one if it can't. The leaderboard shows
    the count per user in each category for the current calendar year, Kyiv time.
 
@@ -47,6 +49,9 @@ An update travels like this:
 2. `HookMessage.GetText()` takes the sticker, dice or text value and normalizes the emoji.
 3. `CommandProcessor` runs the first `ICommand` whose `MatchesCommand` returns true.
 4. If none matches, `DefaultCommand` treats the text as a category emoji.
+
+Clicks on the "Скасувати" button arrive at the same webhook as `callback_query` and go to `CancelButton`.
+If the webhook was registered with `allowed_updates`, the list must include `callback_query`.
 
 ### Data
 
@@ -110,7 +115,8 @@ docker run -p 8080:8080 --env-file <path-to-env-file> habittracker
 
 **Add a command:** add a constant to `Constants/Commands.cs`, implement `ICommand` in
 `CommandActions/`, register it in `Program.cs`, add it to
-`CommandMenuRegistrar` to show it in the menu, and add its texts to the resource files.
+`CommandMenuRegistrar` to show it in the menu, and add its texts to the resource files, including a line in
+`HelpCommand`, which lists every command.
 
 **Change a text:** edit `HabitTracker.Api/Resources/`. `Messages.uk.resx` is Ukrainian, the default
 language; `Messages.en.resx` is English; `Messages.resx` is the fallback.

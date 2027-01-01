@@ -36,9 +36,14 @@
         <value>Failed to save record</value>
     </data>
     <data name="HelpCommand" xml:space="preserve">
-        <value>{0} - you will see the buttons
-{1} - you will see the rules
-{2} - cancel the record (the message must be selected as a reply)</value>
+        <value>Send a category emoji and the bot counts it. To cancel, press the button under the bot's reply within two minutes.
+
+{0} - show the category buttons
+{1} - show this help
+{2} - show the rules
+{3} 🍺 - add a category with this emoji
+{4} - cancel a record: reply with it to your emoji message
+{5} - count an emoji the bot missed: reply with it to the emoji message</value>
     </data>
     <data name="RulesCommand" xml:space="preserve">
         <value>{0} - you will see the buttons
@@ -74,5 +79,14 @@
     </data>
     <data name="AddCategoryDescription" xml:space="preserve">
         <value>Add a category: the command and an emoji</value>
+    </data>
+    <data name="CancelButton" xml:space="preserve">
+        <value>Cancel</value>
+    </data>
+    <data name="RedoReplyMissing" xml:space="preserve">
+        <value>Reply with /redo to the emoji message that was not counted</value>
+    </data>
+    <data name="StatisticsEmpty" xml:space="preserve">
+        <value>No records yet</value>
     </data>
 </root>

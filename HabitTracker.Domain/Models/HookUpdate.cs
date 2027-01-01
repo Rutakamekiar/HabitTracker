@@ -5,6 +5,22 @@ namespace HabitTracker.Domain.Models;
 public class HookUpdate
 {
     public HookMessage Message { get; set; } = new();
+
+    [JsonProperty(PropertyName = "callback_query")]
+    public HookCallbackQuery? CallbackQuery { get; set; }
+}
+
+/// <summary>A click on an inline button under one of the bot's messages.</summary>
+public class HookCallbackQuery
+{
+    public string Id { get; set; } = string.Empty;
+
+    public HookFrom From { get; set; } = new();
+
+    /// <summary>The bot's message that holds the button.</summary>
+    public HookMessage? Message { get; set; }
+
+    public string? Data { get; set; }
 }
 
 public class HookMessage
