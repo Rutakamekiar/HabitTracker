@@ -172,17 +172,9 @@ public class PinnedStatistics
     private async Task<string> GetTextAsync(long chatId, int year)
     {
         using var scope = _scopeFactory.CreateScope();
-        var results = await scope.ServiceProvider.GetRequiredService<IRecordService>().GetStatisticsByChatIdAsync(chatId.ToString(), year);
-        var categories = results.GroupBy(x => x.CategoryIcon)
-            .Select(category => category.OrderByDescending(x => x.Count).ToArray())
-            .Select(orderedCategory => $"""
-                                        {orderedCategory.First().CategoryIcon}
-                                        {string.Join('\n', orderedCategory.Select(x => $"{x.Username}: {x.Count}"))}
-                                        """)
-            .ToArray();
-
+        var (startUtc, endUtc) = KyivTime.GetYearPeriod(year);
+        var results = await scope.ServiceProvider.GetRequiredService<IRecordService>().GetStatisticsByChatIdAsync(chatId.ToString(), startUtc, endUtc);
         // The list is empty after the only record of the year is cancelled
-        var statistics = categories.Length == 0 ? _localizer["StatisticsEmpty"] : string.Join("\n\n", categories);
-        return $"🏆 {year}\n\n{statistics}";
+        return LeaderboardText.Create(year.ToString(), results, _localizer["StatisticsEmpty"]);
     }
 }

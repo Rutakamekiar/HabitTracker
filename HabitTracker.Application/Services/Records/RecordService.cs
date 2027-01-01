@@ -1,5 +1,4 @@
-﻿using HabitTracker.Domain;
-using HabitTracker.Domain.Models;
+﻿using HabitTracker.Domain.Models;
 using HabitTracker.Infrastructure.Entities;
 using HabitTracker.Infrastructure.UnitOfWork;
 using Microsoft.EntityFrameworkCore;
@@ -76,16 +75,14 @@ public class RecordService : IRecordService
         await _unitOfWork.CompleteAsync();
     }
 
-    public async Task<List<StatisticResult>> GetStatisticsByChatIdAsync(string chatId, int year)
+    public async Task<List<StatisticResult>> GetStatisticsByChatIdAsync(string chatId, DateTime startUtc, DateTime endUtc, string? userId = null)
     {
-        var startUtc = KyivTime.GetYearStartUtc(year);
-        var nextUtc = KyivTime.GetYearStartUtc(year + 1);
-        
         var records = await _unitOfWork.Records.GetAsync(x => 
             x.ChatId == chatId 
          && !x.Category.IsDeleted
          && x.CreationDate >= startUtc 
-         && x.CreationDate < nextUtc,
+         && x.CreationDate < endUtc
+         && (userId == null || x.TelegramUserId == userId),
             [x => x.TelegramUser, x => x.Category]);
         var result = records
                      .GroupBy(x => new { x.TelegramUserId, x.TelegramUser.Username })

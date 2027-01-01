@@ -94,6 +94,9 @@ public class HookFrom
 
     [JsonProperty(PropertyName = "username")]
     public string? Username { get; set; } = default!;
+
+    [JsonProperty(PropertyName = "is_bot")]
+    public bool IsBot { get; set; }
     
     public string GetUsername() => Username ?? Id.ToString();
 }

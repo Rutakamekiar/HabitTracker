@@ -26,6 +26,6 @@ public class HelpCommand: ICommand
     public async Task ExecuteAsync(HookMessage message)
     {
         await _telegramBotClient.SendTextMessageAsync(message.Chat!.Id,
-            _localizer["HelpCommand", Commands.Start, Commands.Help, Commands.Rules, Commands.AddCategory, Commands.Cancel, Commands.Redo, DefaultCommand.MaxCount, Commands.DeleteCategory]);
+            _localizer["HelpCommand", Commands.Start, Commands.Help, Commands.Rules, Commands.AddCategory, Commands.Cancel, Commands.Redo, DefaultCommand.MaxCount, Commands.DeleteCategory, Commands.Stats, Commands.Top]);
     }
 }

@@ -26,6 +26,8 @@ Any other text is ignored, although its author is still saved as a user.
 | `/start` | Shows the keyboard |
 | `/help` | Lists the commands |
 | `/rules` | Shows the club rules |
+| `/stats` | Shows your counts for the current month, Kyiv time; `/stats 2026` for that year. Sent as a reply, shows the counts of that message's author |
+| `/top` | The same for everyone in the chat: `/top` or `/top 2026` |
 | `/add_category <emoji>` | Adds a category to this chat and refreshes the keyboard. For an existing category whose emoji falls apart, replaces it with the full one |
 | `/delete_category <emoji>` | Hides a category; only its owner can. Its records are kept, and `/add_category` brings it back |
 | `/cancel` | Sent as a reply to your own emoji message: deletes its records; the message stays |
