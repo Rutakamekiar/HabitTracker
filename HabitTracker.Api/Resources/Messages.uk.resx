@@ -38,15 +38,17 @@
     <data name="HelpCommand" xml:space="preserve">
         <value>Привіт хуйлуша, без мене нічого не можеш?
 
-Тисни емодзі, і я його зарахую. Передумав - протягом двох хвилин тисни кнопку під моєю відповіддю.
+Тисни емодзі, і я його зарахую. Треба кілька одразу - напиши емодзі й число, наприклад ⚽ 5 (до {6} за раз).
+
+Під моєю відповіддю дві хвилини є кнопки -1, +1 і +5. Вони міняють кількість, а на нулі запис зникає.
 
 Дивись:
 {0} - побачиш кнопки з категоріями
 {1} - побачиш цю довідку
 {2} - побачиш правила клубу
 {3} 🍺 - додасть категорію з цим емодзі
-{4} - відмінить запис (дай відповідь цією командою на своє повідомлення з емодзі)
-{5} - зарахує емодзі, яке я пропустив (дай відповідь цією командою на повідомлення з емодзі)</value>
+{4} - відмінить запис. Працює тільки як відповідь на твоє повідомлення з емодзі
+{5} - зарахує емодзі, яке я пропустив. Працює тільки як відповідь на повідомлення з емодзі</value>
     </data>
     <data name="RulesCommand" xml:space="preserve">
         <value> Ласкаво просимо до клубу сирунів
@@ -105,13 +107,25 @@
     <data name="AddCategoryDescription" xml:space="preserve">
         <value>Додати категорію: команда й емодзі</value>
     </data>
-    <data name="CancelButton" xml:space="preserve">
-        <value>Скасувати</value>
-    </data>
     <data name="RedoReplyMissing" xml:space="preserve">
         <value>Потрібно відповісти командою /redo на повідомлення з емодзі, яке не зарахувалось</value>
     </data>
     <data name="StatisticsEmpty" xml:space="preserve">
         <value>Поки що немає записів</value>
+    </data>
+    <data name="CountedMany" xml:space="preserve">
+        <value>Зараховано ×{0}!</value>
+    </data>
+    <data name="CountChanged" xml:space="preserve">
+        <value>{0}, всього {1}</value>
+    </data>
+    <data name="CountOutOfRange" xml:space="preserve">
+        <value>За раз можна зарахувати від 1 до {0}</value>
+    </data>
+    <data name="CancelDescription" xml:space="preserve">
+        <value>Відмінити запис: дай відповідь на своє емодзі</value>
+    </data>
+    <data name="RedoDescription" xml:space="preserve">
+        <value>Зарахувати пропущене: дай відповідь на емодзі</value>
     </data>
 </root>

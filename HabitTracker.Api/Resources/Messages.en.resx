@@ -36,14 +36,16 @@
         <value>Failed to save record</value>
     </data>
     <data name="HelpCommand" xml:space="preserve">
-        <value>Send a category emoji and the bot counts it. To cancel, press the button under the bot's reply within two minutes.
+        <value>Send a category emoji and the bot counts it. To count several at once, send the emoji and a number, for example ⚽ 5 (up to {6}).
+
+For two minutes the bot's reply has the buttons -1, +1 and +5. They change the count; at zero the record is deleted.
 
 {0} - show the category buttons
 {1} - show this help
 {2} - show the rules
 {3} 🍺 - add a category with this emoji
-{4} - cancel a record: reply with it to your emoji message
-{5} - count an emoji the bot missed: reply with it to the emoji message</value>
+{4} - cancel a record. Send it only as a reply to your emoji message
+{5} - count an emoji the bot missed. Send it only as a reply to the emoji message</value>
     </data>
     <data name="RulesCommand" xml:space="preserve">
         <value>{0} - you will see the buttons
@@ -80,13 +82,25 @@
     <data name="AddCategoryDescription" xml:space="preserve">
         <value>Add a category: the command and an emoji</value>
     </data>
-    <data name="CancelButton" xml:space="preserve">
-        <value>Cancel</value>
-    </data>
     <data name="RedoReplyMissing" xml:space="preserve">
         <value>Reply with /redo to the emoji message that was not counted</value>
     </data>
     <data name="StatisticsEmpty" xml:space="preserve">
         <value>No records yet</value>
+    </data>
+    <data name="CountedMany" xml:space="preserve">
+        <value>Counted ×{0}</value>
+    </data>
+    <data name="CountChanged" xml:space="preserve">
+        <value>{0}, total {1}</value>
+    </data>
+    <data name="CountOutOfRange" xml:space="preserve">
+        <value>The number must be from 1 to {0}</value>
+    </data>
+    <data name="CancelDescription" xml:space="preserve">
+        <value>Cancel a record: reply to your emoji message</value>
+    </data>
+    <data name="RedoDescription" xml:space="preserve">
+        <value>Count a missed emoji: reply to its message</value>
     </data>
 </root>

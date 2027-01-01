@@ -1,4 +1,5 @@
 using System.Globalization;
+using HabitTracker.Api.Background;
 using HabitTracker.Api.CommandActions;
 using HabitTracker.Api.Constants;
 using HabitTracker.Api.Controllers;
@@ -31,18 +32,29 @@ builder.Services
     .AddScoped<ICommand, RulesCommand>()
     .AddScoped<ICommand, CancelCommand>()
     .AddScoped<ICommand, AddCategoryCommand>()
-    .AddScoped<PinnedStatistics>()
-    .AddScoped<CancelButton>()
+    .AddSingleton<PinnedStatistics>()
+    .AddSingleton<CountButtons>()
     .AddSingleton(TimeProvider.System)
     .AddScoped<CommandProcessor>();
 
 builder.Services.AddHostedService<CommandMenuRegistrar>();
 builder.Services.AddHostedService<WebhookUpdater>();
 
-builder.Services.AddScoped<HabitTrackerTelegramClientWrapper>(_ =>
+// Services stop in reverse order: the queue first, then the updates that its last messages scheduled
+builder.Services
+    .AddSingleton<Debouncer>()
+    .AddHostedService(x => x.GetRequiredService<Debouncer>())
+    .AddSingleton<MessageQueue>()
+    .AddHostedService(x => x.GetRequiredService<MessageQueue>());
+
+builder.Services.AddSingleton<HabitTrackerTelegramClientWrapper>(services =>
 {
     var token = builder.Configuration["TelegramToken"] ?? throw new ArgumentException("Telegram token is not set");
-    var telegramBotClient = new TelegramBotClient(token);
+    var handler = new RateLimitHandler(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) },
+                                       services.GetRequiredService<TimeProvider>(),
+                                       services.GetRequiredService<ILogger<RateLimitHandler>>());
+    // The timeout includes the time spent waiting for Telegram's limit
+    var telegramBotClient = new TelegramBotClient(token, new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(5) });
     return new HabitTrackerTelegramClientWrapper(telegramBotClient);
 });
 
