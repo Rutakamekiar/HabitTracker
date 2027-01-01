@@ -1,0 +1,124 @@
+# HabitTracker
+
+A Telegram bot for tracking habits in a group chat. Each habit is an emoji category. Members tap an
+emoji, the bot records it and keeps a leaderboard in the chat's pinned message.
+
+## How it looks in Telegram
+
+The reply keyboard has two rows: the chat's emoji categories, then `/start`, `/help` and `/rules`.
+
+1. A member sends a category emoji (as text, a sticker or an animated dice emoji).
+2. The bot saves a record and replies "Зараховано!".
+3. The bot edits the pinned message, or sends and pins a new one if it can't. The leaderboard shows
+   the count per user in each category for the current calendar year, Kyiv time.
+
+Any other text is ignored, although its author is still saved as a user.
+
+| Command | What it does |
+| --- | --- |
+| `/start` | Shows the keyboard |
+| `/help` | Lists the commands |
+| `/rules` | Shows the club rules |
+| `/add_category <emoji>` | Adds a category to this chat and refreshes the keyboard |
+| `/cancel` | Sent as a reply to your own emoji message: deletes the record and that message |
+| `/redo` | Sent as a reply to an emoji message that was not recorded: processes it again |
+
+Commands must match exactly, so `/start@BotName` is not recognised.
+
+## Architecture
+
+.NET 9, ASP.NET Core, EF Core with PostgreSQL, Telegram.Bot 19.
+
+| Project | Contents |
+| --- | --- |
+| `HabitTracker.Api` | Controllers, bot commands, localized messages, startup |
+| `HabitTracker.Application` | `RecordService` (records, statistics), `TelegramUserService` |
+| `HabitTracker.Infrastructure` | `ApplicationDbContext`, entities, repositories, unit of work, migrations |
+| `HabitTracker.Domain` | Models, including the Telegram webhook payload (`HookUpdate.cs`) |
+
+References go Api → Application → Infrastructure → Domain.
+
+An update travels like this:
+
+1. Telegram calls `POST /Bot/webHook` (`BotController`).
+2. `HookMessage.GetText()` takes the sticker, dice or text value and normalizes the emoji.
+3. `CommandProcessor` runs the first `ICommand` whose `MatchesCommand` returns true.
+4. If none matches, `DefaultCommand` treats the text as a category emoji.
+
+### Data
+
+- `Categories`: an emoji that belongs to one chat.
+- `Records`: one tap, linked to a user and a category. `MessageId` is used to find duplicates and to
+  cancel. `CategoryIcon` is obsolete; use the linked category.
+- `TelegramUsers`: id and username (the id is used when there is no username).
+
+### HTTP endpoints
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /Bot/webHook` | Telegram webhook |
+| `GET /Bot/SendMessage?message=` | Sends a message to a hardcoded chat |
+| `GET` or `HEAD /Bot` | Health check |
+| `POST /api/Notifications` | Body `{ "message": "..." }`; sends to a hardcoded chat through the second bot, "Zvychajna" |
+| `/swagger` | Swagger UI, enabled in every environment |
+
+No endpoint has authentication.
+
+## Running locally
+
+You need the .NET 9 SDK, PostgreSQL and a bot token from @BotFather.
+
+Create `HabitTracker.Api/appsettings.json`. It is git-ignored; never commit it.
+
+```json
+{
+  "ConnectionStrings": {
+    "Postgres": "Host=localhost;Database=habittracker;Username=<user>;Password=<password>"
+  },
+  "TelegramToken": "<main bot token>",
+  "ZvychajnaTelegramToken": "<second bot token, only for /api/Notifications>"
+}
+```
+
+Environment variables work too: `ConnectionStrings__Postgres`, `TelegramToken`,
+`ZvychajnaTelegramToken`.
+
+```shell
+dotnet run --project HabitTracker.Api --launch-profile http
+```
+
+The API listens on `http://localhost:5031`. **Pending migrations are applied at startup**, so check
+which database the connection string points to.
+
+The app does not register its webhook. Point the bot at a public HTTPS address once with Telegram's
+[`setWebhook`](https://core.telegram.org/bots/api#setwebhook) method: `https://<host>/Bot/webHook`.
+
+### Docker
+
+The .NET 9 image listens on port 8080 by default, although the Dockerfile says `EXPOSE 80`.
+Put the settings in an env file outside the repository, because `.env` is not git-ignored.
+
+```shell
+docker build -t habittracker .
+docker run -p 8080:8080 --env-file <path-to-env-file> habittracker
+```
+
+## Common changes
+
+**Add a command:** add a constant to `Constants/Commands.cs`, implement `ICommand` in
+`CommandActions/`, register it in `Program.cs`, and add its texts to the resource files.
+
+**Change a text:** edit `HabitTracker.Api/Resources/`. `Messages.uk.resx` is Ukrainian, the default
+language; `Messages.en.resx` is English; `Messages.resx` is the fallback.
+
+**Add a migration** (needs the `dotnet-ef` tool):
+
+```shell
+dotnet ef migrations add <Name> --project HabitTracker.Infrastructure --startup-project HabitTracker.Api
+```
+
+## Known issues
+
+- Emoji normalization strips the zero-width joiner, so compound emojis such as 🏋️‍♂️ are stored and
+  shown as two symbols.
+- There are no automated tests.
