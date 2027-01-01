@@ -7,6 +7,9 @@ public static class KyivTime
 
     public static DateTime FromUtc(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, TimeZone);
 
+    public static DateTime ToUtc(DateTime kyivTime) =>
+        TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(kyivTime, DateTimeKind.Unspecified), TimeZone);
+
     public static int GetYear(DateTime utc) => FromUtc(utc).Year;
 
     /// <summary>Returns the UTC start of the year and of the next one.</summary>
@@ -16,6 +19,5 @@ public static class KyivTime
     public static (DateTime StartUtc, DateTime EndUtc) GetMonthPeriod(int year, int month) =>
         (GetMonthStartUtc(year, month), month == 12 ? GetMonthStartUtc(year + 1, 1) : GetMonthStartUtc(year, month + 1));
 
-    private static DateTime GetMonthStartUtc(int year, int month) =>
-        TimeZoneInfo.ConvertTimeToUtc(new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Unspecified), TimeZone);
+    private static DateTime GetMonthStartUtc(int year, int month) => ToUtc(new DateTime(year, month, 1));
 }

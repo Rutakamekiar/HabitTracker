@@ -62,6 +62,19 @@ namespace HabitTracker.Infrastructure.Migrations
                     b.ToTable("LeaderboardMessages");
                 });
 
+            modelBuilder.Entity("HabitTracker.Infrastructure.Entities.MonthlySummaryEntity", b =>
+                {
+                    b.Property<string>("ChatId")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ChatId");
+
+                    b.ToTable("MonthlySummaries");
+                });
+
             modelBuilder.Entity("HabitTracker.Infrastructure.Entities.RecordEntity", b =>
                 {
                     b.Property<string>("Id")

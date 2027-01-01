@@ -1,4 +1,5 @@
-﻿using HabitTracker.Api.Constants;
+﻿using HabitTracker.Api.Background;
+using HabitTracker.Api.Constants;
 using HabitTracker.Api.Resources;
 using HabitTracker.Api.TelegramWrappers;
 using HabitTracker.Domain.Models;
@@ -26,6 +27,6 @@ public class HelpCommand: ICommand
     public async Task ExecuteAsync(HookMessage message)
     {
         await _telegramBotClient.SendTextMessageAsync(message.Chat!.Id,
-            _localizer["HelpCommand", Commands.Start, Commands.Help, Commands.Rules, Commands.AddCategory, Commands.Cancel, Commands.Redo, DefaultCommand.MaxCount, Commands.DeleteCategory, Commands.Stats, Commands.Top]);
+            _localizer["HelpCommand", Commands.Start, Commands.Help, Commands.Rules, Commands.AddCategory, Commands.Cancel, Commands.Redo, DefaultCommand.MaxCount, Commands.DeleteCategory, Commands.Stats, Commands.Top, MonthlySummary.PostHour]);
     }
 }

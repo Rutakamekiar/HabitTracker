@@ -51,8 +51,7 @@ public class StatisticsCommand : ICommand
         if (yearText == null)
         {
             var now = KyivTime.FromUtc(message.GetDate());
-            var month = now.ToString("MMMM yyyy", CultureInfo.CurrentUICulture);
-            periodName = char.ToUpper(month[0], CultureInfo.CurrentUICulture) + month[1..];
+            periodName = MonthName.Get(now.Year, now.Month);
             period = KyivTime.GetMonthPeriod(now.Year, now.Month);
         }
         else if (int.TryParse(yearText, NumberStyles.None, CultureInfo.InvariantCulture, out var year) && year is >= MinYear and <= MaxYear)

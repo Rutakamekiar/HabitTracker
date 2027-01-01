@@ -47,6 +47,8 @@
 
 For two minutes the bot's reply has the buttons -1, +1 and +5. They change the count; at zero the record is deleted.
 
+On the first day of each month after {10}:00, Kyiv time, the bot posts the leaders of the past month.
+
 {0} - show the category buttons
 {1} - show this help
 {2} - show the rules
@@ -139,5 +141,11 @@ For two minutes the bot's reply has the buttons -1, +1 and +5. They change the c
     </data>
     <data name="StatisticsYearInvalid" xml:space="preserve">
         <value>Send a year after the command, for example {0} 2026, or only {0} for this month</value>
+    </data>
+    <data name="MonthlySummaryTitle" xml:space="preserve">
+        <value>📊 Summary: {0}</value>
+    </data>
+    <data name="MonthlySummaryGrowth" xml:space="preserve">
+        <value>📈 The biggest growth: {0}, {1} +{2} compared with the month before</value>
     </data>
 </root>

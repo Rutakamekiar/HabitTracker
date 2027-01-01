@@ -19,6 +19,10 @@ send `/start` for the chat to get the new keyboard. Commands are in Telegram's `
    delete it. The leaderboard shows the count per user in each category for one calendar year, Kyiv time. The first
    update of a new year sends and pins a new message; the old one keeps its last counts and stays pinned.
 
+On the first day of each month at 10:00, Kyiv time, `MonthlySummary` posts the top three of each category for the past
+month and the biggest growth of one user in one category. If the bot is down at that time, it posts when it starts.
+Render stops the free service when nobody writes, so the post can wait for the first message after 10:00.
+
 Any other text is ignored, although its author is still saved as a user.
 
 | Command | What it does |
@@ -74,6 +78,7 @@ If the webhook was registered with `allowed_updates` that leave it out, `Webhook
 - `Records`: one count, linked to a user and a category; `⚽ 5` is five records with the same `MessageId`.
   `MessageId` is used to find duplicates and to change the count. `CategoryIcon` is obsolete; use the linked category.
 - `LeaderboardMessages`: the id of each chat's current leaderboard message and the year it shows.
+- `MonthlySummaries`: the last month that each chat got a summary for, so that a restart does not repeat it.
 - `TelegramUsers`: id and username (the id is used when there is no username).
 
 ### HTTP endpoints

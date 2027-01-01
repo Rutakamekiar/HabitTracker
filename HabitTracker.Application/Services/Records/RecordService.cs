@@ -101,6 +101,14 @@ public class RecordService : IRecordService
         return result;
     }
 
+    public Task<List<string>> GetChatIdsAsync(DateTime startUtc, DateTime endUtc)
+    {
+        return _unitOfWork.Records.AsQueryable(x => !x.Category.IsDeleted && x.CreationDate >= startUtc && x.CreationDate < endUtc)
+                          .Select(x => x.ChatId)
+                          .Distinct()
+                          .ToListAsync();
+    }
+
     public async Task<IEnumerable<Record>> GetHistory(string chatId, DateTime? startDate, DateTime? endDate, string? userId, string? categoryId)
     {
         var recordsQueryable = _unitOfWork.Records.AsQueryable(x => x.ChatId == chatId);
