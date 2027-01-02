@@ -1,3 +1,6 @@
+using System.Globalization;
+using HabitTracker.Api.Constants;
+
 namespace HabitTracker.Api.Background;
 
 /// <summary>
@@ -37,6 +40,9 @@ public class Debouncer : IHostedService
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
+        // There is no request here to take the language from
+        CultureInfo.CurrentUICulture = new CultureInfo(Cultures.Default);
+
         // An action can schedule another one, for example a new count updates the leaderboard
         while (true)
         {
