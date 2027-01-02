@@ -94,7 +94,9 @@ error message. At startup the rows that are left go first, oldest first.
   `OwnerId` is the user who added it. Never delete a row: the database would delete its records too. Set
   `IsDeleted` instead.
 - `Records`: one count, linked to a user and a category; `⚽ 5` is five records with the same `MessageId`.
-  `MessageId` is used to find duplicates and to change the count. `CategoryIcon` is obsolete; use the linked category.
+  `MessageId` is used to find duplicates and to change the count. The database counts the records for the leaderboard,
+  `/stats`, `/top` and the monthly summary (`GetStatisticsByChatIdAsync`), and the bot loads only the totals. Of equal
+  counts, the one with the earlier first record in the period goes first.
 - `LeaderboardMessages`: the id of each chat's current leaderboard message and the year it shows.
 - `MonthlySummaries`: the last month that each chat got a summary for, so that a restart does not repeat it.
 - `PendingMessages`: commands and category emojis that are not processed yet; usually empty. `Content` is the message as

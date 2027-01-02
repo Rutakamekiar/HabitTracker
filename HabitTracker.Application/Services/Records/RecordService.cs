@@ -23,7 +23,6 @@ public class RecordService : IRecordService
                 Id = Guid.NewGuid().ToString(),
                 ChatId = message.Chat!.Id.ToString(),
                 CategoryId = category.Id,
-                CategoryIcon = category.Icon,
                 TelegramUserId = user.Id,
                 CreationDate = message.GetDate(),
                 MessageId = message.Id,
@@ -65,7 +64,6 @@ public class RecordService : IRecordService
                 Id = Guid.NewGuid().ToString(),
                 ChatId = sample.ChatId,
                 CategoryId = sample.CategoryId,
-                CategoryIcon = sample.CategoryIcon,
                 TelegramUserId = sample.TelegramUserId,
                 CreationDate = sample.CreationDate,
                 MessageId = sample.MessageId,
@@ -75,30 +73,26 @@ public class RecordService : IRecordService
         await _unitOfWork.CompleteAsync();
     }
 
-    public async Task<List<StatisticResult>> GetStatisticsByChatIdAsync(string chatId, DateTime startUtc, DateTime endUtc, string? userId = null)
+    public Task<List<StatisticResult>> GetStatisticsByChatIdAsync(string chatId, DateTime startUtc, DateTime endUtc, string? userId = null)
     {
-        var records = await _unitOfWork.Records.GetAsync(x => 
-            x.ChatId == chatId 
-         && !x.Category.IsDeleted
-         && x.CreationDate >= startUtc 
-         && x.CreationDate < endUtc
-         && (userId == null || x.TelegramUserId == userId),
-            [x => x.TelegramUser, x => x.Category]);
-        var result = records
-                     .GroupBy(x => new { x.TelegramUserId, x.TelegramUser.Username })
-                     .SelectMany(userGroup => userGroup
-                                              .GroupBy(x => new { x.CategoryId, CategoryIcon = x.Category.Icon })
-                                              .Select(categoryGroup => new StatisticResult
-                                              {
-                                                  UserId = userGroup.Key.TelegramUserId,
-                                                  Username = userGroup.Key.Username,
-                                                  CategoryIcon = categoryGroup.Key.CategoryIcon,
-                                                  Count = categoryGroup.Count(),
-                                              })
-                                )
-                     .ToList();
-
-        return result;
+        return _unitOfWork.Records.AsQueryable(x => x.ChatId == chatId
+                                                 && !x.Category.IsDeleted
+                                                 && x.CreationDate >= startUtc
+                                                 && x.CreationDate < endUtc
+                                                 && (userId == null || x.TelegramUserId == userId))
+                          .GroupBy(x => new { x.TelegramUserId, x.TelegramUser.Username, x.CategoryId, x.Category.Icon })
+                          // The ids only make the order of records from the same second stable
+                          .OrderBy(x => x.Min(record => record.CreationDate))
+                          .ThenBy(x => x.Key.CategoryId)
+                          .ThenBy(x => x.Key.TelegramUserId)
+                          .Select(x => new StatisticResult
+                          {
+                              UserId = x.Key.TelegramUserId,
+                              Username = x.Key.Username,
+                              CategoryIcon = x.Key.Icon,
+                              Count = x.Count(),
+                          })
+                          .ToListAsync();
     }
 
     public Task<List<string>> GetChatIdsAsync(DateTime startUtc, DateTime endUtc)

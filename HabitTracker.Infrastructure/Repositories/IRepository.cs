@@ -4,7 +4,7 @@ namespace HabitTracker.Infrastructure.Repositories;
 
 public interface IRepository<TEntity> where TEntity : class
 {
-    Task<IEnumerable<TEntity>> GetAsync(Expression<Func<TEntity, bool>> predicate, List<Expression<Func<TEntity, object>>>? includes = null);
+    Task<IEnumerable<TEntity>> GetAsync(Expression<Func<TEntity, bool>> predicate);
 
     Task<TEntity?> GetByIdAsync(string id);
 

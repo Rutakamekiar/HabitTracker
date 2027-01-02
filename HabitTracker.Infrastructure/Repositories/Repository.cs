@@ -14,18 +14,9 @@ public abstract class Repository<TEntity> : IRepository<TEntity> where TEntity :
         _dbSet = Context.Set<TEntity>();
     }
 
-    public async Task<IEnumerable<TEntity>> GetAsync(Expression<Func<TEntity, bool>> predicate, List<Expression<Func<TEntity, object>>>? includes = null)
+    public async Task<IEnumerable<TEntity>> GetAsync(Expression<Func<TEntity, bool>> predicate)
     {
-        var query = _dbSet.Where(predicate);
-      
-        if (includes != null)
-        {
-            foreach (var include in includes)
-            {
-                query = query.Include(include);
-            }
-        }
-        return await query.ToListAsync();
+        return await _dbSet.Where(predicate).ToListAsync();
     }
 
     public async Task<TEntity?> GetByIdAsync(string id)

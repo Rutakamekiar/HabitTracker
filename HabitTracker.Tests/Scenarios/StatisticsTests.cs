@@ -92,6 +92,49 @@ public class StatisticsTests(PostgresFixture postgres) : BotTest(postgres)
         await Bot.AssertLeaderboardAsync("🏆 2027\n\n⚽\nalice: 2");
     }
 
+    [Fact]
+    public async Task Equal_counts_are_ordered_by_the_first_record()
+    {
+        await StartAsync("⚽", "🍺");
+        // The messages arrive in another order than they were sent
+        await Bot.SendAsync(Alice, "⚽", at: KyivSummer(2026, 6, 4));
+        await Bot.SendAsync(Carol, "⚽", at: KyivSummer(2026, 6, 3));
+        await Bot.SendAsync(Alice, "🍺", at: KyivSummer(2026, 6, 1));
+        await Bot.SendAsync(Bob, "⚽", at: KyivSummer(2026, 6, 2));
+
+        Assert.Equal("🏆 Червень 2026\n\n🍺\nalice: 1\n\n⚽\nbob: 1\ncarol: 1\nalice: 1", await AskAsync(Alice, "/top"));
+        Assert.Equal("📊 alice, Червень 2026\n\n🍺 1\n⚽ 1", await AskAsync(Alice, "/stats"));
+    }
+
+    [Fact]
+    public async Task Renamed_user_has_one_total_under_the_current_name()
+    {
+        await StartAsync("⚽");
+        await Bot.SendAsync(Alice, "⚽ 2");
+        await Bot.SendAsync(Alice with { Username = "alice_new" }, "⚽ 3");
+
+        Assert.Equal("🏆 Червень 2026\n\n⚽\nalice_new: 5", await AskAsync(Bob, "/top"));
+    }
+
+    [Fact]
+    public async Task Totals_are_loaded_instead_of_records()
+    {
+        await StartAsync(KyivWinter(2026, 1, 20, 12), "⚽");
+        await Bot.SendAsync(Alice, "⚽ 20");
+        await Bot.SendAsync(Bob, "⚽ 19");
+
+        // The leaderboard, both commands and the monthly summary
+        await Bot.AssertLeaderboardAsync("🏆 2026\n\n⚽\nalice: 20\nbob: 19");
+        Assert.Equal("📊 alice, Січень 2026\n\n⚽ 20", await AskAsync(Alice, "/stats"));
+        Assert.Equal("🏆 Січень 2026\n\n⚽\nalice: 20\nbob: 19", await AskAsync(Alice, "/top"));
+        Bot.Clock.AdvanceTo(KyivWinter(2026, 2, 1, 10));
+        await Bot.Clock.WaitForTimerAsync(KyivWinter(2026, 3, 1, 10));
+        Assert.Contains(Bot.Telegram.Messages(Chat), x => x.Text == "📊 Підсумок: Січень 2026\n\n⚽\n🥇 alice: 20\n🥈 bob: 19");
+
+        // Two totals and the end
+        Assert.InRange(Bot.Reads.Largest, 1, 3);
+    }
+
     private async Task<string> AskAsync(TestUser user, string command, UserMessage? replyTo = null, DateTimeOffset? at = null) =>
         Bot.Reply(await Bot.SendAsync(user, command, replyTo, at)).Text;
 }
