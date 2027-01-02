@@ -14,11 +14,6 @@ public abstract class Repository<TEntity> : IRepository<TEntity> where TEntity :
         _dbSet = Context.Set<TEntity>();
     }
 
-    public async Task<IEnumerable<TEntity>> GetAllAsync()
-    {
-        return await _dbSet.ToListAsync();
-    }
-
     public async Task<IEnumerable<TEntity>> GetAsync(Expression<Func<TEntity, bool>> predicate, List<Expression<Func<TEntity, object>>>? includes = null)
     {
         var query = _dbSet.Where(predicate);
@@ -43,19 +38,8 @@ public abstract class Repository<TEntity> : IRepository<TEntity> where TEntity :
         await _dbSet.AddAsync(entity);
     }
 
-    public void Update(TEntity entity)
-    {
-        _dbSet.Update(entity);
-    }
-
     public void Delete(TEntity entity)
     {
-        _dbSet.Remove(entity);
-    }
-
-    public void Delete(string id)
-    {
-        var entity = _dbSet.Find(id) ?? throw new KeyNotFoundException();
         _dbSet.Remove(entity);
     }
 

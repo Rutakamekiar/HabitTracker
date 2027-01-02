@@ -88,9 +88,6 @@
     <data name="UnhandledException" xml:space="preserve">
         <value>ойойой що ж це коїться</value>
     </data>
-    <data name="UnableToRespondTo" xml:space="preserve">
-        <value>{0} далбайоб</value>
-    </data>
     <data name="CategoryAlreadyExists" xml:space="preserve">
         <value>Категорія вже існує</value>
     </data>

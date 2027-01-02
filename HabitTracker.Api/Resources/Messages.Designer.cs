@@ -172,15 +172,6 @@ namespace HabitTracker.Api.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to An error occurred while responding to {0}.
-        /// </summary>
-        internal static string UnableToRespondTo {
-            get {
-                return ResourceManager.GetString("UnableToRespondTo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to You are not allowed to perform this action.
         /// </summary>
         internal static string UnauthorizedAccess {

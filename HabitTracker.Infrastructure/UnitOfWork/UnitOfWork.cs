@@ -8,7 +8,7 @@ namespace HabitTracker.Infrastructure.UnitOfWork;
 
 public class UnitOfWork : IUnitOfWork
 {
-    public ApplicationDbContext Context { get; set; }
+    private readonly ApplicationDbContext _context;
 
     private IRecordRepository? _records;
     private ITelegramUserRepository? _telegramUsers;
@@ -18,16 +18,14 @@ public class UnitOfWork : IUnitOfWork
 
     public UnitOfWork(ApplicationDbContext context)
     {
-        Context = context;
-        // commented to decrease DB usage
-        // Context.Database.EnsureCreated();
+        _context = context;
     }
 
     public IRecordRepository Records
     {
         get
         {
-            return _records ??= new RecordRepository(Context);
+            return _records ??= new RecordRepository(_context);
         }
     }
 
@@ -35,7 +33,7 @@ public class UnitOfWork : IUnitOfWork
     {
         get
         {
-            return _telegramUsers ??= new TelegramUserRepository(Context);
+            return _telegramUsers ??= new TelegramUserRepository(_context);
         }
     }
     
@@ -43,7 +41,7 @@ public class UnitOfWork : IUnitOfWork
     {
         get
         {
-            return _categoryRepository ??= new CategoryRepository(Context);
+            return _categoryRepository ??= new CategoryRepository(_context);
         }
     }
 
@@ -51,7 +49,7 @@ public class UnitOfWork : IUnitOfWork
     {
         get
         {
-            return _leaderboardMessages ??= new LeaderboardMessageRepository(Context);
+            return _leaderboardMessages ??= new LeaderboardMessageRepository(_context);
         }
     }
 
@@ -59,17 +57,17 @@ public class UnitOfWork : IUnitOfWork
     {
         get
         {
-            return _monthlySummaries ??= new MonthlySummaryRepository(Context);
+            return _monthlySummaries ??= new MonthlySummaryRepository(_context);
         }
     }
 
     public async Task<int> CompleteAsync()
     {
-        return await Context.SaveChangesAsync();
+        return await _context.SaveChangesAsync();
     }
 
     public void Dispose()
     {
-        Context.Dispose();
+        _context.Dispose();
     }
 }

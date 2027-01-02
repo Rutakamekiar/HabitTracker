@@ -8,8 +8,6 @@ namespace HabitTracker.Infrastructure.UnitOfWork;
 
 public interface IUnitOfWork : IDisposable
 {
-    ApplicationDbContext Context { get; }
-
     IRecordRepository Records { get; }
     ITelegramUserRepository TelegramUsers { get; }
     ICategoryRepository Categories { get; }

@@ -54,13 +54,6 @@ public class HookMessage
                                  DateTimeKind.Utc);
         return DateTime.SpecifyKind(epoch.AddSeconds(UnixTimestamp), DateTimeKind.Utc);
     }
-    
-    public static long GetUnixTimestamp(DateTime date)
-    {
-        var epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        return (long)(date.ToUniversalTime() - epoch).TotalSeconds;
-    }
-
 
     /// <summary>The text to compare with commands and categories, without the invisible emoji characters.</summary>
     public string GetText() => Emoji.Normalize(GetOriginalText());
