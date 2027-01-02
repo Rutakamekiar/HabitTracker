@@ -47,7 +47,7 @@ public class WebhookUpdater : BackgroundService
         catch (Exception e)
         {
             // Messages still arrive without this, so a failure here must not stop the bot
-            _logger.LogError($"Cannot update the webhook: {e.Message}");
+            _logger.LogError(e, "Cannot update the webhook");
         }
     }
 }

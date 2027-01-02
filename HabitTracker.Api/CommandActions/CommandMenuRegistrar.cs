@@ -47,7 +47,7 @@ public class CommandMenuRegistrar : BackgroundService
         catch (Exception e)
         {
             // The bot works without the menu, so a failure here must not stop it
-            _logger.LogError($"Cannot register the command menu: {e.Message}");
+            _logger.LogError(e, "Cannot register the command menu");
         }
     }
 

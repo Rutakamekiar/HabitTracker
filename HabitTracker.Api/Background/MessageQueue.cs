@@ -60,7 +60,7 @@ public class MessageQueue : BackgroundService
         }
         catch (Exception e)
         {
-            _logger.LogError($"Cannot process a message: {e.Message}");
+            _logger.LogError(e, "Cannot process message {MessageId} in chat {ChatId}", message.Id, message.Chat?.Id);
             try
             {
                 await _telegramBotClient.SendTextMessageAsync(chatId: message.Chat!.Id,
@@ -69,7 +69,7 @@ public class MessageQueue : BackgroundService
             }
             catch (Exception e2)
             {
-                _logger.LogCritical($"Cannot report the error to the chat: {e2.Message}");
+                _logger.LogCritical(e2, "Cannot report the error to chat {ChatId}", message.Chat?.Id);
             }
         }
     }

@@ -57,7 +57,7 @@ public class BotController : ControllerBase
         catch (Exception e)
         {
             // Telegram resends an update that fails, so the error must not leave the webhook
-            _logger.LogError($"Cannot handle a button click: {e.Message}");
+            _logger.LogError(e, "Cannot handle a button click in chat {ChatId}", click.Message?.Chat?.Id);
         }
     }
 

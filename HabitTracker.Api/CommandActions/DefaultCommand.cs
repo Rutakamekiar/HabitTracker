@@ -80,7 +80,7 @@ public class DefaultCommand: ICommand
             }
             catch (Exception e)
             {
-                _logger.LogError($"Cannot store record: {e.Message}");
+                _logger.LogError(e, "Cannot store the record of message {MessageId} in chat {ChatId}", message.Id, message.Chat!.Id);
                 await _telegramBotClient.SendTextMessageAsync(chatId: message.Chat!.Id,
                                                               text: _localizer["CantStoreRecord"],
                                                               replyToMessageId: message.Id);

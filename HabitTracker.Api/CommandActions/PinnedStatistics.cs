@@ -51,7 +51,7 @@ public class PinnedStatistics
         }
         catch (Exception e)
         {
-            _logger.LogError($"Cannot update statistics: {e.Message}");
+            _logger.LogError(e, "Cannot update statistics in chat {ChatId}", chatId);
             await _telegramBotClient.SendTextMessageAsync(chatId, _localizer["CantUpdateStatistic"]);
         }
         finally
@@ -98,7 +98,7 @@ public class PinnedStatistics
         }
         catch (Exception e)
         {
-            _logger.LogWarning($"The last counts of {leaderboard.Year} were not written: {e.Message}");
+            _logger.LogWarning(e, "The last counts of {Year} were not written in chat {ChatId}", leaderboard.Year, chatId);
         }
     }
 
@@ -136,7 +136,7 @@ public class PinnedStatistics
                                             || e.Message.Contains("message can't be edited")
                                             || e.Message.Contains("MESSAGE_ID_INVALID"))
         {
-            _logger.LogWarning($"The leaderboard message {messageId} is replaced: {e.Message}");
+            _logger.LogWarning("The leaderboard message {MessageId} in chat {ChatId} is replaced: {Reason}", messageId, chatId, e.Message);
             return false;
         }
     }
@@ -150,7 +150,7 @@ public class PinnedStatistics
         catch (ApiRequestException e)
         {
             // Expected when the old message was deleted
-            _logger.LogInformation($"The old leaderboard message {messageId} was not unpinned: {e.Message}");
+            _logger.LogInformation("The old leaderboard message {MessageId} in chat {ChatId} was not unpinned: {Reason}", messageId, chatId, e.Message);
         }
     }
 
