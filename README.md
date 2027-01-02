@@ -42,7 +42,7 @@ commands meant for other bots.
 
 ## Architecture
 
-.NET 9, ASP.NET Core, EF Core with PostgreSQL, Telegram.Bot 19.
+.NET 10, ASP.NET Core, EF Core with PostgreSQL, Telegram.Bot 19.
 
 | Project | Contents |
 | --- | --- |
@@ -96,7 +96,7 @@ No endpoint has authentication.
 
 ## Running locally
 
-You need the .NET 9 SDK, PostgreSQL and a bot token from @BotFather.
+You need the .NET 10 SDK, PostgreSQL and a bot token from @BotFather.
 
 Create `HabitTracker.Api/appsettings.json`. It is git-ignored; never commit it.
 
@@ -125,7 +125,7 @@ The app does not register its webhook. Point the bot at a public HTTPS address o
 
 ### Docker
 
-The .NET 9 image listens on port 8080 by default, although the Dockerfile says `EXPOSE 80`.
+The .NET 10 image listens on port 8080 by default, although the Dockerfile says `EXPOSE 80`.
 Put the settings in an env file outside the repository, because `.env` is not git-ignored.
 
 ```shell
