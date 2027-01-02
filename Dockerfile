@@ -2,15 +2,14 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-# Copy solution and project files
-COPY HabitTracker.sln ./
+# Copy the project files. The image does not need the tests, so the solution is not restored
 COPY HabitTracker.Api/HabitTracker.Api.csproj ./HabitTracker.Api/
 COPY HabitTracker.Application/HabitTracker.Application.csproj ./HabitTracker.Application/
 COPY HabitTracker.Domain/HabitTracker.Domain.csproj ./HabitTracker.Domain/
 COPY HabitTracker.Infrastructure/HabitTracker.Infrastructure.csproj ./HabitTracker.Infrastructure/
 
 # Restore NuGet packages
-RUN dotnet restore HabitTracker.sln
+RUN dotnet restore HabitTracker.Api/HabitTracker.Api.csproj
 
 # Copy all files
 COPY . .
