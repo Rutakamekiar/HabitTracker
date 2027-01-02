@@ -62,7 +62,7 @@ public class BotController : ControllerBase
     }
 
     [HttpGet("SendMessage")]
-    public async Task<IActionResult> GetHistory(string message)
+    public async Task<IActionResult> SendShortMessage(string message)
     {
         await _telegramBotClient.SendTextMessageAsync(ChatId,
             text: message);

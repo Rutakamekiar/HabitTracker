@@ -2,13 +2,11 @@ using System.Globalization;
 using HabitTracker.Api.Background;
 using HabitTracker.Api.CommandActions;
 using HabitTracker.Api.Constants;
-using HabitTracker.Api.Controllers;
 using HabitTracker.Api.Formatters;
 using HabitTracker.Api.TelegramWrappers;
 using HabitTracker.Application.Services.Records;
 using HabitTracker.Application.Services.TelegramUsers;
 using HabitTracker.Infrastructure;
-using HabitTracker.Infrastructure.Entities;
 using HabitTracker.Infrastructure.UnitOfWork;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -83,15 +81,12 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Configure the HTTP request pipeline.
-// if (app.Environment.IsDevelopment())
+app.MapOpenApi();
+
+app.UseSwaggerUI(options =>
 {
-    app.MapOpenApi();
-    
-    app.UseSwaggerUI(options =>
-    {
-        options.SwaggerEndpoint("/openapi/v1.json", "HabitTracker.Api v1");
-    });
-}
+    options.SwaggerEndpoint("/openapi/v1.json", "HabitTracker.Api v1");
+});
 
 var supportedCultures = new[] { new CultureInfo("en"), new CultureInfo(Cultures.Default) };
 app.UseRequestLocalization(new RequestLocalizationOptions

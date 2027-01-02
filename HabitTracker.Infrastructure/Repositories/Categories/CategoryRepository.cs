@@ -1,6 +1,5 @@
 ﻿using HabitTracker.Domain.Models;
 using HabitTracker.Infrastructure.Entities;
-using Microsoft.EntityFrameworkCore;
 
 namespace HabitTracker.Infrastructure.Repositories.Categories;
 

@@ -11,15 +11,6 @@ public interface IRecordService
     /// <summary>Finds the chats that have records from the start up to, but not including, the end.</summary>
     Task<List<string>> GetChatIdsAsync(DateTime startUtc, DateTime endUtc);
 
-    Task<IEnumerable<Record>> GetHistory(string chatId,
-        DateTime? startDate,
-        DateTime? endDate,
-        string? userName,
-        string? categoryId);
-    Task<Record?> GetByIdAsync(string id);
-    Task DeleteAsync(string id);
-    Task<Record?> GetLastAsync(string chatId, string userId, string categoryId);
-
     Task<Record?> GetByMessageIdAsync(string chatId, int messageId);
 
     /// <summary>Counts the records of one message. A message with a number, such as "⚽ 5", has several.</summary>
