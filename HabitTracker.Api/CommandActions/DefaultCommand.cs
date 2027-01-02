@@ -88,8 +88,8 @@ public class DefaultCommand: ICommand
         }
     }
 
-    // The text is an emoji, or an emoji and a number: "⚽ 5"
-    private async Task<(CategoryEntity? Category, int Count)> FindCategoryAsync(HookMessage message)
+    /// <summary>The text is an emoji, or an emoji and a number: "⚽ 5".</summary>
+    public async Task<(CategoryEntity? Category, int Count)> FindCategoryAsync(HookMessage message)
     {
         var chatId = message.Chat!.Id.ToString();
         var text = message.GetText();

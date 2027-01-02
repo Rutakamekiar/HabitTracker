@@ -44,8 +44,16 @@ public class BotController : ControllerBase
             return Ok();
         }
         
-        // Telegram repeats the update later if the app is shutting down
-        return _messageQueue.TryAdd(update.Message) ? Ok() : StatusCode(StatusCodes.Status503ServiceUnavailable);
+        // Telegram repeats the update later if the message cannot be saved or the app is shutting down
+        try
+        {
+            return await _messageQueue.TryAddAsync(update.Message) ? Ok() : StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Cannot save message {MessageId} in chat {ChatId}", update.Message.Id, update.Message.Chat.Id);
+            return StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
     }
     
     private async Task HandleClickAsync(HookCallbackQuery click)

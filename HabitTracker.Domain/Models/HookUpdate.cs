@@ -35,6 +35,8 @@ public class HookMessage
     [JsonProperty(Required = Required.Always, PropertyName = "date")]
     public long UnixTimestamp { get; set; }
 
+    // The attribute also makes the value part of the saved JSON, although its getter is private
+    [JsonProperty(PropertyName = "text")]
     public string? Text { private get; set; }
     
     public HookSticker? Sticker { private get; set; }

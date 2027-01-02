@@ -17,7 +17,7 @@ namespace HabitTracker.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.1")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -73,6 +73,32 @@ namespace HabitTracker.Infrastructure.Migrations
                     b.HasKey("ChatId");
 
                     b.ToTable("MonthlySummaries");
+                });
+
+            modelBuilder.Entity("HabitTracker.Infrastructure.Entities.PendingMessageEntity", b =>
+                {
+                    b.Property<long>("ChatId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("MessageId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("Number")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Number"));
+
+                    b.HasKey("ChatId", "MessageId");
+
+                    b.ToTable("PendingMessages");
                 });
 
             modelBuilder.Entity("HabitTracker.Infrastructure.Entities.RecordEntity", b =>

@@ -18,4 +18,6 @@ public class ApplicationDbContext : DbContext
     public DbSet<LeaderboardMessageEntity> LeaderboardMessages { get; set; }
 
     public DbSet<MonthlySummaryEntity> MonthlySummaries { get; set; }
+
+    public DbSet<PendingMessageEntity> PendingMessages { get; set; }
 }
