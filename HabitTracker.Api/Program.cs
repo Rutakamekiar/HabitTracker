@@ -49,10 +49,14 @@ builder.Services
     .AddSingleton<MessageQueue>()
     .AddHostedService(x => x.GetRequiredService<MessageQueue>());
 
+// Registered separately so that the tests can replace it and never reach the real Telegram
+builder.Services.AddKeyedSingleton<HttpMessageHandler>(HabitTrackerTelegramClientWrapper.HttpHandlerKey,
+                                                       (_, _) => new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
+
 builder.Services.AddSingleton<HabitTrackerTelegramClientWrapper>(services =>
 {
     var token = builder.Configuration["TelegramToken"] ?? throw new ArgumentException("Telegram token is not set");
-    var handler = new RateLimitHandler(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) },
+    var handler = new RateLimitHandler(services.GetRequiredKeyedService<HttpMessageHandler>(HabitTrackerTelegramClientWrapper.HttpHandlerKey),
                                        services.GetRequiredService<TimeProvider>(),
                                        services.GetRequiredService<ILogger<RateLimitHandler>>());
     // The timeout includes the time spent waiting for Telegram's limit

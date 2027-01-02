@@ -50,6 +50,7 @@ commands meant for other bots.
 | `HabitTracker.Application` | `RecordService` (records, statistics), `TelegramUserService` |
 | `HabitTracker.Infrastructure` | `ApplicationDbContext`, entities, repositories, unit of work, migrations |
 | `HabitTracker.Domain` | Models, including the Telegram webhook payload (`HookUpdate.cs`) |
+| `HabitTracker.Tests` | Automated tests, see [Tests](#tests) |
 
 References go Api → Application → Infrastructure → Domain.
 
@@ -123,6 +124,23 @@ which database the connection string points to.
 The app does not register its webhook. Point the bot at a public HTTPS address once with Telegram's
 [`setWebhook`](https://core.telegram.org/bots/api#setwebhook) method: `https://<host>/Bot/webHook`.
 
+### Tests
+
+```shell
+dotnet test HabitTracker.sln
+```
+
+Docker must be running: the tests start a disposable PostgreSQL container and give every test its own database. They need
+no settings and ignore `appsettings.json` and the environment variables.
+
+- `Scenarios` starts the real app in memory, sends updates to `POST /Bot/webHook` and checks what reaches the chat and
+  the database. `FakeTelegram` takes the place of the network under the Telegram client, so the real Telegram is never called.
+- `Unit` checks logic that needs neither.
+
+The app takes the time from `TimeProvider`, and a test moves it with `Bot.Clock`, so nothing waits for real minutes.
+A test also fails if the bot logs an error that the test did not announce with `Bot.Errors.Expect`. A skipped test
+describes a known bug.
+
 ### Docker
 
 The .NET 10 image listens on port 8080 by default, although the Dockerfile says `EXPOSE 80`.
@@ -138,7 +156,7 @@ docker run -p 8080:8080 --env-file <path-to-env-file> habittracker
 **Add a command:** add a constant to `Constants/Commands.cs`, implement `ICommand` in
 `CommandActions/`, register it in `Program.cs`, add it to
 `CommandMenuRegistrar` to show it in the menu, and add its texts to the resource files, including a line in
-`HelpCommand`, which lists every command.
+`HelpCommand`, which lists every command. Add a test to `HabitTracker.Tests/Scenarios`.
 
 **Change a text:** edit `HabitTracker.Api/Resources/`. `Messages.uk.resx` is Ukrainian, the default
 language; `Messages.en.resx` is English; `Messages.resx` is the fallback.
@@ -152,7 +170,8 @@ dotnet ef migrations add <Name> --project HabitTracker.Infrastructure --startup-
 ## Known issues
 
 - A category whose name ends in a digit, such as `123`, cannot be counted with a number (`123 5`).
-- There are no automated tests.
+- If the bot stops within two seconds after a click on `-1`, `+1` or `+5`, the count is saved, but the reply changes to
+  English ("Counted ×6"). An empty leaderboard updated at that moment gets an English text too. See the skipped test in `CountButtonsTests`.
 - Render can stop the free service and not start it again. On 31 December 2026 the bot was down for 13 hours, although
   UptimeRobot sends `HEAD /Bot` every five minutes; it started when someone opened the address in a browser.
   The cause is not known. If this repeats, add a second monitor that sends `GET`, or move to a paid plan.
