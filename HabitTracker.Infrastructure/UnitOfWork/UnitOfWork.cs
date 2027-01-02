@@ -1,6 +1,7 @@
 ﻿using HabitTracker.Infrastructure.Repositories.Categories;
 using HabitTracker.Infrastructure.Repositories.LeaderboardMessages;
 using HabitTracker.Infrastructure.Repositories.MonthlySummaries;
+using HabitTracker.Infrastructure.Repositories.PendingMessages;
 using HabitTracker.Infrastructure.Repositories.Records;
 using HabitTracker.Infrastructure.Repositories.TelegramUsers;
 
@@ -15,6 +16,7 @@ public class UnitOfWork : IUnitOfWork
     private ICategoryRepository? _categoryRepository;
     private ILeaderboardMessageRepository? _leaderboardMessages;
     private IMonthlySummaryRepository? _monthlySummaries;
+    private IPendingMessageRepository? _pendingMessages;
 
     public UnitOfWork(ApplicationDbContext context)
     {
@@ -58,6 +60,14 @@ public class UnitOfWork : IUnitOfWork
         get
         {
             return _monthlySummaries ??= new MonthlySummaryRepository(_context);
+        }
+    }
+
+    public IPendingMessageRepository PendingMessages
+    {
+        get
+        {
+            return _pendingMessages ??= new PendingMessageRepository(_context);
         }
     }
 

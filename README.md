@@ -57,8 +57,9 @@ References go Api → Application → Infrastructure → Domain.
 An update travels like this:
 
 1. Telegram calls `POST /Bot/webHook` (`BotController`).
-2. The controller puts the message in `MessageQueue` and answers at once. The queue processes messages one
-   by one. It lives in memory: a normal restart finishes it first, but a crash loses it (see [Known issues](#known-issues)).
+2. The controller puts the message in `MessageQueue` and answers. The queue processes messages one by one. It lives in
+   memory, and a normal restart finishes it first. Commands and category emojis are also saved in `PendingMessages` before
+   the answer, so a crash does not lose them (see [Messages after a crash](#messages-after-a-crash)).
 3. `HookMessage.GetText()` takes the sticker, dice or text value and normalizes the emoji.
 4. `CommandProcessor` runs the first `ICommand` whose `MatchesCommand` returns true.
 5. If none matches, `DefaultCommand` treats the text as a category emoji with an optional number.
@@ -70,6 +71,22 @@ Telegram allows about 20 messages a minute in a group; `RateLimitHandler` waits 
 
 If the webhook was registered with `allowed_updates` that leave it out, `WebhookUpdater` adds it at startup.
 
+### Messages after a crash
+
+`MessageQueue` saves a message before the webhook answers Telegram. If that fails, the webhook answers with an error and
+Telegram sends the update again. The row is deleted after processing, also when processing failed and the chat got the
+error message. At startup the rows that are left go first, oldest first.
+
+- **Two instances.** During a deploy the old and the new instance run together. Each one locks the row while it processes
+  the message (`PendingMessageRepository.TakeAsync`). The other one waits and then finds the row gone. PostgreSQL
+  releases the lock when a killed app loses its connection.
+- **Attempts.** They are counted before processing. After three, the message is deleted with an error in the log.
+- **Repeated work.** After a crash between processing and deleting the row, the message is processed again. Emoji messages
+  are safe, because `DefaultCommand` skips a message that already has records, but the "Зараховано!" reply can be missing.
+  A command can answer twice.
+- **Not covered.** An emoji sent before its `/add_category` was processed is not saved. If the old instance is killed
+  during a deploy, or the database fails while a message is processed, its rows wait for the next start.
+
 ### Data
 
 - `Categories`: an emoji that belongs to one chat, stored as it was sent. Devices send the same emoji with
@@ -80,6 +97,8 @@ If the webhook was registered with `allowed_updates` that leave it out, `Webhook
   `MessageId` is used to find duplicates and to change the count. `CategoryIcon` is obsolete; use the linked category.
 - `LeaderboardMessages`: the id of each chat's current leaderboard message and the year it shows.
 - `MonthlySummaries`: the last month that each chat got a summary for, so that a restart does not repeat it.
+- `PendingMessages`: commands and category emojis that are not processed yet; usually empty. `Content` is the message as
+  JSON, only with the data that processing needs. Never store the chat's ordinary texts there, also not from a reply.
 - `TelegramUsers`: id and username (the id is used when there is no username).
 
 ### HTTP endpoints
@@ -175,27 +194,4 @@ dotnet ef migrations add <Name> --project HabitTracker.Infrastructure --startup-
 - Render can stop the free service and not start it again. On 31 December 2026 the bot was down for 13 hours, although
   UptimeRobot sends `HEAD /Bot` every five minutes; it started when someone opened the address in a browser.
   The cause is not known. If this repeats, add a second monitor that sends `GET`, or move to a paid plan.
-- A crash loses the messages that wait in `MessageQueue`, see below.
-
-### Messages lost in a crash
-
-**Problem.** The webhook answers Telegram before the message is processed, so Telegram does not send it again. Until
-then the message is only in memory. If the process is killed, the waiting messages are lost and nobody is told.
-Usually the queue is empty or very short, so the risk is small. `/redo` recovers a lost emoji message, if someone
-notices it.
-
-**Possible solution** (not implemented):
-
-1. Before answering Telegram, save the message in a new `PendingMessages` table, with the chat id and message id as
-   the key, so that a repeated update is not saved twice. If saving fails, answer with an error: Telegram will
-   send the update again.
-2. Delete the row after processing. At startup, first process the rows that are left, oldest first.
-3. Save only commands and category emojis. The group also chats, and that text does not need to be stored.
-
-Things to consider:
-
-- A crash between processing and deleting the row repeats the message. Emoji messages are safe, because
-  `DefaultCommand` skips a message that already has records. A command could answer twice.
-- A message that crashes the bot would do it again at every start, so count the attempts and give up after a few.
-- Database load: one small insert and one delete per saved message. The bot already queries the database for every
-  text message, so this should stay far from the limits of the free Neon plan; check them before starting.
+- After a crash a command can be answered twice, see [Messages after a crash](#messages-after-a-crash).

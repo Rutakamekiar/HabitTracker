@@ -62,6 +62,38 @@ public sealed class TestBot : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Starts a new instance while the current one still runs, as a deploy does. The messages go to the new one.
+    /// </summary>
+    /// <returns>The old instance. The test must stop it.</returns>
+    public async Task<BotApplication> StartNewInstanceAsync()
+    {
+        var old = _application!;
+        await StartAsync();
+        return old;
+    }
+
+    /// <summary>
+    /// Leaves the database as if the bot was killed while it processed the held message. A test cannot kill the app in
+    /// its own process, so it hides the waiting messages from the app, lets it stop and puts the saved messages back.
+    /// </summary>
+    public async Task CrashAsync(FakeTelegram.Hold hold)
+    {
+        await hold.Reached;
+        await ExecuteAsync("""
+                           CREATE TABLE "Crash" AS TABLE "PendingMessages";
+                           DELETE FROM "PendingMessages" WHERE "Attempts" = 0;
+                           """);
+        hold.Release();
+        await StopAsync();
+        await ExecuteAsync("""
+                           INSERT INTO "PendingMessages" TABLE "Crash";
+                           DROP TABLE "Crash";
+                           """);
+    }
+
+    public Task<long> CountPendingAsync() => QueryAsync<long>("""SELECT count(*) FROM "PendingMessages" """);
+
     public async ValueTask DisposeAsync()
     {
         await StopAsync();
