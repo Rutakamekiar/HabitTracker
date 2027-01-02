@@ -161,21 +161,21 @@ public class CountButtonsTests(PostgresFixture postgres) : BotTest(postgres)
         await Bot.StopAsync();
 
         Assert.Equal(6, await Bot.CountRecordsAsync(message));
-        // The language of the reply is checked below
-        Assert.Contains("×6", Bot.Reply(message).Text);
+        Assert.Equal("Зараховано ×6!", Bot.Reply(message).Text);
         Assert.Equal("🏆 2026\n\n⚽\nalice: 6", Bot.Telegram.Pinned(Chat).Single().Text);
     }
 
-    [Fact(Skip = "Known bug: work that waits for a delay is finished on shutdown in the language of the process, so the reply becomes \"Counted ×6\".")]
-    public async Task Clicks_saved_on_shutdown_keep_the_language_of_the_reply()
+    [Fact]
+    public async Task Leaderboard_emptied_on_shutdown_keeps_its_language()
     {
         await StartAsync("⚽");
         var message = await Bot.SendAsync(Alice, "⚽");
-        await Bot.ClickAsync(Alice, Bot.Reply(message), "+5");
+        await Bot.ClickAsync(Alice, Bot.Reply(message), "-1");
 
         await Bot.StopAsync();
 
-        Assert.Equal("Зараховано ×6!", Bot.Reply(message).Text);
+        Assert.Equal(0, await Bot.CountRecordsAsync(message));
+        Assert.Equal("🏆 2026\n\nПоки що немає записів", Bot.Telegram.Pinned(Chat).Single().Text);
     }
 
     [Theory]

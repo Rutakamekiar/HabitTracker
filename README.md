@@ -189,8 +189,6 @@ dotnet ef migrations add <Name> --project HabitTracker.Infrastructure --startup-
 ## Known issues
 
 - A category whose name ends in a digit, such as `123`, cannot be counted with a number (`123 5`).
-- If the bot stops within two seconds after a click on `-1`, `+1` or `+5`, the count is saved, but the reply changes to
-  English ("Counted ×6"). An empty leaderboard updated at that moment gets an English text too. See the skipped test in `CountButtonsTests`.
 - Render can stop the free service and not start it again. On 31 December 2026 the bot was down for 13 hours, although
   UptimeRobot sends `HEAD /Bot` every five minutes; it started when someone opened the address in a browser.
   The cause is not known. If this repeats, add a second monitor that sends `GET`, or move to a paid plan.
