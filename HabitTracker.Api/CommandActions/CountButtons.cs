@@ -7,6 +7,7 @@ using HabitTracker.Application.Services.Records;
 using HabitTracker.Domain.Models;
 using Microsoft.Extensions.Localization;
 using Telegram.Bot;
+using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types.ReplyMarkups;
 
 namespace HabitTracker.Api.CommandActions;
@@ -126,7 +127,7 @@ public class CountButtons
             {
                 // Forget the number in memory: the next click takes it from the database
                 _counters.TryRemove(key, out _);
-                _logger.LogError($"Cannot save the count: {e.Message}");
+                _logger.LogError(e, "Cannot save the count of message {MessageId} in chat {ChatId}", key.MessageId, key.ChatId);
                 await _telegramBotClient.SendTextMessageAsync(key.ChatId, _localizer["CantStoreRecord"], replyToMessageId: key.MessageId);
                 return;
             }
@@ -159,10 +160,14 @@ public class CountButtons
             {
                 await _telegramBotClient.EditMessageReplyMarkupAsync(key.ChatId, replyId);
             }
-            catch (Exception e)
+            catch (ApiRequestException e)
             {
                 // Expected when the record was cancelled: there are no buttons left
-                _logger.LogInformation($"The count buttons were not removed: {e.Message}");
+                _logger.LogInformation("The count buttons of message {MessageId} in chat {ChatId} were not removed: {Reason}", key.MessageId, key.ChatId, e.Message);
+            }
+            catch (Exception e)
+            {
+                _logger.LogInformation(e, "The count buttons of message {MessageId} in chat {ChatId} were not removed", key.MessageId, key.ChatId);
             }
         }, runOnShutdown: false);
     }

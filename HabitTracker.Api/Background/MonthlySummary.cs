@@ -82,7 +82,7 @@ public class MonthlySummary : BackgroundService
         }
         catch (Exception e) when (e is not OperationCanceledException || !stoppingToken.IsCancellationRequested)
         {
-            _logger.LogError($"Cannot post monthly summaries: {e.Message}");
+            _logger.LogError(e, "Cannot post monthly summaries");
             return false;
         }
     }
@@ -110,7 +110,7 @@ public class MonthlySummary : BackgroundService
             catch (ApiRequestException e) when (e.ErrorCode is 400 or 403)
             {
                 // Telegram refuses for good, for example because the bot was removed from the chat
-                _logger.LogWarning($"Chat {chatId} gets no monthly summary: {e.Message}");
+                _logger.LogWarning("Chat {ChatId} gets no monthly summary: {Reason}", chatId, e.Message);
             }
 
             if (summary == null)
@@ -127,7 +127,7 @@ public class MonthlySummary : BackgroundService
         }
         catch (Exception e)
         {
-            _logger.LogError($"Cannot post the monthly summary to chat {chatId}: {e.Message}");
+            _logger.LogError(e, "Cannot post the monthly summary to chat {ChatId}", chatId);
             return false;
         }
     }

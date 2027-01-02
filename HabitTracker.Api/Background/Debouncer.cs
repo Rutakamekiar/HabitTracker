@@ -93,7 +93,7 @@ public class Debouncer : IHostedService
         }
         catch (Exception e)
         {
-            _logger.LogError($"A delayed action failed: {e.Message}");
+            _logger.LogError(e, "A delayed action failed");
         }
     }
 
