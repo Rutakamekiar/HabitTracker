@@ -14,7 +14,7 @@ using Telegram.Bot;
 namespace HabitTracker.Tests.Infrastructure;
 
 /// <summary>The real app in memory, with a test database, a fake Telegram and a clock that the test moves.</summary>
-public sealed class BotApplication(string connectionString, FakeTelegram telegram, TestClock clock, ErrorLog errors) : WebApplicationFactory<Program>
+public sealed class BotApplication(string connectionString, FakeTelegram telegram, TestClock clock, ErrorLog errors, ReadCounter reads) : WebApplicationFactory<Program>
 {
     /// <summary>
     /// Stops the app as SIGTERM does: the waiting work is finished first. The app must stop itself. If the test stopped
@@ -51,7 +51,11 @@ public sealed class BotApplication(string connectionString, FakeTelegram telegra
             services.AddKeyedSingleton<HttpMessageHandler>(HabitTrackerTelegramClientWrapper.HttpHandlerKey, telegram);
             services.AddScoped(_ => new ZvychajnaTelegramClientWrapper(
                                    new TelegramBotClient(FakeTelegram.SecondToken, new HttpClient(telegram, disposeHandler: false))));
-            services.ConfigureDbContext<ApplicationDbContext>(options => EnsureTestDatabase(options, connectionString));
+            services.ConfigureDbContext<ApplicationDbContext>(options =>
+            {
+                EnsureTestDatabase(options, connectionString);
+                options.AddInterceptors(reads);
+            });
         });
     }
 

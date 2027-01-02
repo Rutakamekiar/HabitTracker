@@ -5,7 +5,10 @@ namespace HabitTracker.Application.Services.Records;
 public interface IRecordService
 {
     Task CreateAsync(Category category, TelegramUser user, HookMessage message, int count);
-    /// <summary>Counts the records from the start up to, but not including, the end: of one user, or of everyone.</summary>
+    /// <summary>
+    /// Counts the records from the start up to, but not including, the end: of one user, or of everyone.
+    /// The totals are ordered by their first record, which also decides the order of equal counts.
+    /// </summary>
     Task<List<StatisticResult>> GetStatisticsByChatIdAsync(string chatId, DateTime startUtc, DateTime endUtc, string? userId = null);
 
     /// <summary>Finds the chats that have records from the start up to, but not including, the end.</summary>

@@ -106,10 +106,6 @@ namespace HabitTracker.Infrastructure.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("text");
 
-                    b.Property<string>("CategoryIcon")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<string>("CategoryId")
                         .IsRequired()
                         .HasColumnType("text");

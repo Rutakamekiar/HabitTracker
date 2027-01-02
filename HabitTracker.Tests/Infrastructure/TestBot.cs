@@ -1,5 +1,9 @@
 using System.Net;
 using System.Text;
+using HabitTracker.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Newtonsoft.Json.Linq;
 using Npgsql;
 
@@ -37,15 +41,25 @@ public sealed class TestBot : IAsyncDisposable
 
     public ErrorLog Errors { get; } = new();
 
+    public ReadCounter Reads { get; } = new();
+
     public HttpClient Client => _client ?? throw new InvalidOperationException("The bot is not running.");
 
     public IServiceProvider Services => _application!.Services;
 
     public static async Task<TestBot> CreateAsync(PostgresFixture postgres, DateTimeOffset now) => new(await postgres.CreateDatabaseAsync(), now);
 
+    /// <summary>Creates the tables as they were after the given migration. The next start applies the newer ones.</summary>
+    public async Task MigrateAsync(string migration)
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>().UseNpgsql(_connectionString).Options;
+        await using var context = new ApplicationDbContext(options);
+        await context.GetService<IMigrator>().MigrateAsync(migration);
+    }
+
     public async Task StartAsync()
     {
-        _application = new BotApplication(_connectionString, Telegram, Clock, Errors);
+        _application = new BotApplication(_connectionString, Telegram, Clock, Errors, Reads);
         _client = _application.CreateClient();
         // The monthly summary looks for a missed month first and then waits for the next one
         await Clock.WaitForAnyTimerAsync();

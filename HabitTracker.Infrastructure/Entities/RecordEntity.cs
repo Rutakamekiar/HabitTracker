@@ -12,8 +12,6 @@ public class RecordEntity
     public required string ChatId { get; set; }
     
     public required string CategoryId { get; set; }
-    [Obsolete]
-    public required string CategoryIcon { get; set; }
 
     public DateTime CreationDate { get; set; }
 
